@@ -187,12 +187,14 @@ section,.sec{scroll-margin-top:64px}
 .sublab{font-size:11px;color:var(--muted)}
 label.sublab{display:flex;flex-direction:column;gap:4px}
 .genta.plain{background:var(--field)}
+.subsec{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.subh{font-size:15px;font-weight:600;color:var(--blue);margin:0}
 .str2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .str2 .opt{justify-content:flex-start}
 @media (max-width:560px){.str2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .areas2 .tick{font-size:13px}
 #objText,.genintro{font-size:14px}
-.card>.gl+.hint{margin-top:-12px}
+.card>.gl+.hint,.subsec>.gl+.hint{margin-top:-12px}
 .card>.hint+.count{margin-top:-6px}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
@@ -209,7 +211,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-care">Care Team</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -236,12 +238,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
         <p class="sublab" style="margin:10px 0 6px">Hours per Day</p>
         <select id="f-hrs" aria-label="Hours per day" style="max-width:220px"><option value="0">Choose hours</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option><option value="3">3 hours</option></select></div>
     </div>
-  </section>
-  </div>
-
-  <div class="step" data-step="care" data-label="Care Team Note">
-  <section class="card" id="s-care">
-    <h2 class="blue-h">Note by Care Team</h2>
+      <div class="subsec" id="s-care">
+    <h3 class="subh">Note by Care Team</h3>
     <p class="gl">What the Child Brings to Sessions:</p>
     <p class="hint">Tick 2–4.</p>
     <div class="chips str2" id="care-str"></div>
@@ -254,6 +252,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       <textarea class="genta" id="care-ta" rows="6" maxlength="2000" aria-label="Note by care team" spellcheck="true"></textarea>
       <p class="genintro" id="care-end" style="margin-top:8px"></p>
       <p class="hint genhint" id="care-hint"></p>
+    </div>
     </div>
   </section>
   </div>
@@ -317,7 +316,7 @@ const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention
 const CHIP={calm:"Calm body, no grabbing",eye:"Eye contact",items:"Items/activities",actions:"Actions",more:"More",hbs:"Help / break / stop",attention:"Attention",missing:"Missing items",permission:"Permission",info:"Information",yesno:"Yes / no",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do / can / does / will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",spont:"Spontaneously",future:"Future items/activities",general:"Peers / new people / places"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
-const AREAS=[["rec","Receptive Language: Comprehension"],["exp","Expressive Language: Requesting, Labelling, Conversation"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play & Leisure Skills (Social, Object etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
+const AREAS=[["rec","Receptive Language: Comprehension"],["exp","Expressive Language: Requesting, Labelling, Conversation"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
