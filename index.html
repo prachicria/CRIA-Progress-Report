@@ -218,6 +218,15 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 .lg.sown{background:var(--l3);border-color:#639922}.lg.shelp{background:var(--l1);border-color:#BA7517}.lg.both{background:linear-gradient(90deg,var(--l3) 50%,var(--l1) 50%);border-color:#639922}.lg.todo{background:var(--blue-soft);border-color:var(--blue);position:relative}
 @media (max-width:520px){.prh .seg{margin-left:0;width:100%}.prh .seg .lvt{flex:1;justify-content:center}.lvlab{width:64px}}
 .instr ul{margin:4px 0 6px;padding-left:18px}
+.paste{border:1.5px dashed var(--blue);border-radius:10px;padding:8px 12px;background:var(--blue-soft)}
+.paste summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--blue)}
+.paste[open]{display:flex;flex-direction:column;gap:8px}
+.paste[open] summary{margin-bottom:6px}
+.paste .hint{margin:4px 0}
+.pasteopts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pasteopts label{display:flex;align-items:center;gap:5px}.pasteopts input{width:auto;min-height:0}
+.pastelist{margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+.pastelist .pl{color:var(--muted)}.pastelist li.bad{color:var(--err)}
 .cb.rd{border-radius:50%!important}.rb[aria-checked="true"] .cb.rd{box-shadow:inset 0 0 0 3px #fff}.instr li{margin:2px 0}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
@@ -552,7 +561,7 @@ function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=
 
 function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill worked on this period, then mark what the child can do:<ul><li><b>Mastered (on own)</b> = targets the child does independently.</li><li><b>With help</b> = targets the child can do with support, if any.</li></ul>Under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered (on own)</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill worked on this period, then mark what the child can do:<ul><li><b>Mastered (on own)</b> = targets the child does independently.</li><li><b>With help</b> = targets the child can do with support, if any.</li></ul>Under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered (on own)</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div>'+(k==="m"?'<details class="paste"><summary>Shortcut: paste a list of mands</summary><p class="hint">Copy the list from your data sheet, one mand per line (e.g. <i>Attention · Item + Action</i>, <i>Information · Who (unknown animal sound)</i>), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="m-pastein" rows="5" placeholder="Paste here"></textarea><div class="pasteopts"><span class="sublab">Add as:</span><label><input type="radio" name="m-pastelv" value="own" checked> Mastered (on own)</label><label><input type="radio" name="m-pastelv" value="help"> With help</label></div><div id="m-pasteprev"></div><button type="button" class="newbtn" id="m-pasteadd" disabled>Add to report</button><p class="hint" id="m-pastemsg" style="color:var(--ok)"></p></details>':'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
   '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills with targets <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
   '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
   '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
@@ -692,6 +701,51 @@ function statusText(A){const own=levelSentences(A,"own",false);return {own,help:
 function allGoals(A){const X=D(A);return autoGoals(A).filter(g=>!X.off[g.key]).map(g=>g.text).concat(X.goals.map(g=>(g||"").trim()).filter(Boolean));}
 function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:genNote(A)).replace(GI,"").trim();}
 // ===== end skill areas =====
+// ===== Paste shortcut (Manding): turn a pasted list of mands into ticks + targets =====
+const PASTE_WH={who:"q_who",where:"q_where",what:"q_what",which:"q_which",when:"q_when",how:"q_how",why:"q_why"};
+function pasteClean(t){t=(t||"").replace(/\s+/g," ").trim().replace(/^[\(\[]\s*|\s*[\)\]]$/g,"").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g," ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
+  if(/^[A-Z][a-z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}
+function pasteParse(line){
+  line=line.replace(/ /g," ").trim();if(!line)return null;
+  let parts=line.split(/\t+|\s{2,}|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),cat="",tgt=line;
+  if(parts.length>=2){cat=parts[0];tgt=parts.slice(1).join(" ");}
+  else{const m=line.match(/^(attention|actions?|items?|information|info|wh|permission|help|peers?|future)\s*[:\-–]?\s+(.+)$/i);if(m){cat=m[1];tgt=m[2];}}
+  const c=cat.toLowerCase(),tl=tgt.toLowerCase();let m;
+  if(m=tl.match(/^\W*(who|where|what|which|when|how|why)\b(.*)$/))return {line,id:PASTE_WH[m[1]],ex:pasteClean(tgt.slice(tgt.toLowerCase().indexOf(m[1])+m[1].length))||m[1]};
+  if(/^\W*(can|do|does|will)\b/.test(tl)&&/info|wh|question/.test(c))return {line,id:"q_aux",ex:pasteClean(tgt)};
+  const hb=["help","break","stop","more"].filter(w=>new RegExp("\\b"+w+"\\b").test(tl));
+  if(hb.length&&(/action|help|break|stop|more|^$/.test(c)))return {line,id:"hbs",sub:hb,ex:pasteClean(tgt)};
+  if(/attention/.test(c))return {line,id:"attention",ex:pasteClean(tgt)};
+  if(/permission/.test(c))return {line,id:"permission",ex:pasteClean(tgt)};
+  if(/action/.test(c))return {line,id:"actions",ex:pasteClean(tgt)};
+  if(/item|activit|object|food|toy|tangible|edible/.test(c))return {line,id:"items",ex:pasteClean(tgt)};
+  if(/future/.test(c))return {line,id:"future",ex:pasteClean(tgt)};
+  if(/peer/.test(c))return {line,id:"general",sub:["peers"],ex:pasteClean(tgt)};
+  if(/new people|stranger/.test(c))return {line,id:"general",sub:["people"],ex:pasteClean(tgt)};
+  const g={adjective:"g_adj",preposition:"g_prep",pronoun:"g_pron",adverb:"g_adv"};for(const k in g)if(c.indexOf(k)>=0)return {line,id:g[k],ex:pasteClean(tgt)};
+  return {line,id:null};
+}
+function pasteRows(){return ($("m-pastein").value||"").split(/\r?\n/).map(pasteParse).filter(Boolean);}
+function pasteSkillName(id){const A=AR.m;return (A.titlePrefix(id)+(A.chip[id]||A.PK[id].label)).replace(/^Question word: /,"Question word: ");}
+function renderPastePrev(){
+  const rows=pasteRows(),el=$("m-pasteprev");if(!el)return;
+  if(!rows.length){el.innerHTML="";$("m-pasteadd").disabled=true;return;}
+  const ok=rows.filter(r=>r.id).length;
+  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+' lines will be added'+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li><span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>: '+esc(r.ex)+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ not sure where this goes</li>').join("")+'</ul>';
+  $("m-pasteadd").disabled=!ok;
+}
+function pasteApply(){
+  const A=AR.m,lk=document.querySelector('input[name="m-pastelv"]:checked').value,rows=pasteRows(),left=[];let n=0;const skills=new Set();
+  rows.forEach(r=>{if(!r.id){left.push(r.line);return;}const s=P(A,r.id);s.on=true;const L=s[lk];L.on=true;
+    if(r.sub){L.sub=L.sub||{};r.sub.forEach(x=>L.sub[x]=true);}
+    const cur=(L.ex||"").trim(),have=cur.toLowerCase().split(/\s*,\s*/);if(r.ex&&have.indexOf(r.ex.toLowerCase())<0)L.ex=cur?cur+", "+r.ex:r.ex;
+    n++;skills.add(r.id);});
+  save();renderProg(A);
+  $("m-pastein").value=left.join("\n");renderPastePrev();
+  $("m-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?"":"s")+" left in the box: tick those by hand.":" Check them below.");
+}
+// ===== end paste shortcut =====
+
 
 function syncSet(){document.querySelector(".days").innerHTML=DAYS.map(d=>'<button type="button" class="opt" data-day="'+d[0]+'" aria-pressed="'+!!F.days[d[0]]+'" aria-label="'+d[1]+'">'+d[0]+'</button>').join("");$("f-hrs").value=String(F.hrs||0);document.querySelectorAll("[data-gen]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gen===F.gender));document.querySelectorAll("[data-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===F.setting));}
 function months(){return F.pe-F.ps+1;}
@@ -721,6 +775,7 @@ document.addEventListener("click",e=>{
   if(d.ag){const[k,key]=d.ag.split("|"),X=F[k];X.off[key]=!X.off[key];save();renderGoals(AR[k]);refocus('[data-ag="'+d.ag+'"]');return;}
   if(d.cs){const c=C();if(!c.str[d.cs]&&careStrCount()>=4){const m=$("care-strmsg");m.textContent="You can tick up to 4. Untick one first.";m.hidden=false;return;}c.str[d.cs]=!c.str[d.cs];$("care-strmsg").hidden=true;save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
   if(t.id==="care-reset"){delete C().edit;save();$("care-ta").value=careNote();renderCarePrev();return;}
+  if(t.id==="m-pasteadd"){pasteApply();return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
   if(d.addgoal){const A=AR[d.addgoal],X=D(A);if(X.goals.length<8){X.goals.push("");save();renderGoals(A);refocus('[data-g="'+A.k+'|'+(X.goals.length-1)+'"]');}return;}
@@ -731,6 +786,7 @@ document.addEventListener("input",e=>{
   if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
+  if(t.id==="m-pastein"){renderPastePrev();$("m-pastemsg").textContent="";return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
   if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
