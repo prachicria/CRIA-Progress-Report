@@ -323,7 +323,9 @@ const TPROG=[
   ["pictures","Labelling pictures","picture cards, pictures in books",null,()=>"labels pictures"],
   ["actpics","Labelling pictures of actions","\"boy is eating\"",null,()=>"labels pictures of actions"],
   ["actions","Labelling ongoing actions","jumping, eating, clapping",null,()=>"labels ongoing actions"],
-  ["people","Labelling people","mumma, papa, teacher's name",null,()=>"labels people"],
+  ["people","Labelling people (familiar people, community helpers)","mumma, papa, teacher, doctor, barber",null,()=>"labels people (familiar people and community helpers)"],
+  ["places","Labelling places (familiar places, community places)","home, school, park, hospital, airport",null,()=>"labels places (familiar and community places)"],
+  ["sounds","Labelling sounds","whisper, doorbell, dog barking",null,()=>"labels sounds"],
   ["body","Labelling body parts","nose, hand, tummy",null,()=>"labels body parts"],
   ["clothes","Labelling clothing","shirt, shoes, cap",null,()=>"labels clothing"],
   ["feelings","Labelling feelings (self, others, pictures)","happy, sad, tired, sick, frustrated",null,()=>"labels feelings in self, others and pictures"],
@@ -356,8 +358,8 @@ const TPROG=[
   ["novel","Labelling new pictures/items","pictures not taught before",null,()=>"labels new pictures and items"],
   ["general","Labelling with new people and places","at home, school, new people",null,()=>"labels things with new people and in new places"]
 ];
-const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture","problem","cause"]],["Using it everywhere",["newlab","spont","env","novel","general"]]];
-const TCHIP={reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People",body:"Body parts",clothes:"Clothing",feelings:"Feelings",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",problem:"Problems & solutions",cause:"Cause & effect",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
+const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","places","sounds","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture","problem","cause"]],["Using it everywhere",["newlab","spont","env","novel","general"]]];
+const TCHIP={reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People (familiar, community helpers)",places:"Places (familiar, community)",sounds:"Sounds",body:"Body parts",clothes:"Clothing",feelings:"Feelings",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",problem:"Problems & solutions",cause:"Cause & effect",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
   reinf:["name favourite items","hold up a favourite snack or toy and wait for {him} to name it"],
@@ -365,7 +367,9 @@ const TGEN={
   pictures:["name pictures in books","read picture books together and pause so {he} can name what {he} sees"],
   actpics:["name actions in pictures","look at family photos and ask what people are doing"],
   actions:["name actions as they happen","jump, clap or dance and wait for {him} to say what you are doing"],
-  people:["name family members and familiar people","look at family photos or video calls and ask who it is"],
+  people:["name familiar people and community helpers","look at family photos, or point out the doctor, guard or shopkeeper, and ask who it is"],
+  places:["name familiar and community places","on outings, ask \"Where are we?\" at the park, market or hospital"],
+  sounds:["name sounds {he} hears","pause when you hear a sound (doorbell, dog, horn) and ask what it is"],
   body:["name body parts","during bath time or dressing, point to body parts for {him} to name"],
   clothes:["name clothes","while dressing, hold up each item and wait for {him} to name it"],
   feelings:["name feelings","talk about how people feel in stories, cartoons and real life (\"He is sad\")"],
