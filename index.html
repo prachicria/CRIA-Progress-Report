@@ -665,11 +665,11 @@ function levelSentences(A,lk,ownUsed){
     const m=ph.match(/^(\S+) (.+?)( questions| while requesting| while labelling)?$/);
     if(!m||/,/.test(ph.replace(/\([^)]*\)/g,""))||/^makes /.test(ph)){solo.push(e?ph+" (e.g. "+e+")":ph);return;}
     const key=m[1]+"|"+(m[3]||"");let g=byKey[key];if(!g){g=byKey[key]={verb:m[1],suf:m[3]||"",objs:[],qe:[]};grp.push(g);}
-    if(m[3]===" questions"){g.objs.push(m[2]);if(e)g.qe.push(e);}else g.objs.push(withEg(m[2],e));});
+    g.objs.push(withEg(m[2],e));});
   X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(A,i);if(o[lk].on){const nm=o.name.trim();oth.push(withEg(/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm,clean(o[lk].ex)));}});
   // clauses: at most 3 skills each
   const cl=[];
-  grp.forEach(g=>{if(g.qe.length||g.suf===" questions"){cl.push(g.verb+" "+joinList(g.objs)+g.suf+(g.qe.length?" (e.g. "+g.qe.join("; ")+")":""));return;}
+  grp.forEach(g=>{if(g.suf===" questions"){cl.push(g.verb+" "+joinList(g.objs)+g.suf);return;}
     const N=g.objs.length,parts=Math.ceil(N/3);
     for(let k=0;k<parts;k++)cl.push(g.verb+" "+joinList(g.objs.slice(Math.round(k*N/parts),Math.round((k+1)*N/parts)))+g.suf);});
   solo.forEach(t=>cl.push(t));
