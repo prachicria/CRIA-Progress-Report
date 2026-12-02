@@ -576,8 +576,8 @@ function lvRow(A,kind,key,r,s,title,hint,eid){
 }
 function isBehav(A,id){return !!(A.behav&&A.behav.includes(id));}
 function behavRow(A,id){const s=A.PK[id],r=P(A,id),eid=sid(A,id);
-  const rb=(lvk,label)=>{const on=!!r[lvk].on;return '<button type="button" class="opt lvt '+lvk+' rb" role="radio" data-rb="'+A.k+"|"+id+"|"+lvk+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="cb rd" aria-hidden="true"></span>'+label+'</button>';};
-  return '<div class="prow" id="sk-'+eid+'"><div class="prh"><span class="prn">'+esc(s.label)+'</span><span class="seg" role="radiogroup" aria-label="'+esc(s.label)+'">'+rb("own","Occurs independently")+rb("help","Occurs with support")+'</span></div><div class="err" id="e-'+eid+'" hidden></div></div>';}
+  const rb=(lvk,label)=>{const on=!!(r.on&&r[lvk].on);return '<button type="button" class="opt lvt '+lvk+' rb" role="radio" data-rb="'+A.k+"|"+id+"|"+lvk+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="cb rd" aria-hidden="true"></span>'+label+'</button>';};
+  return '<div class="prow brow" id="sk-'+eid+'"><div class="prh"><span class="prn">'+esc(s.label)+'</span><span class="seg" role="radiogroup" aria-label="'+esc(s.label)+'">'+rb("own","Occurs independently")+rb("help","Occurs with support")+'</span></div><div class="err" id="e-'+eid+'" hidden></div></div>';}
 function prow(A,id){if(isBehav(A,id))return behavRow(A,id);const s=A.PK[id],r=P(A,id);return lvRow(A,"p",id,r,s,'<span class="prn">'+esc(A.titlePrefix(id)+s.label)+'</span>',s.hint,sid(A,id));}
 function chipState(A,id){const r=D(A).p[id];if(!r||!r.on)return "";P(A,id);if(skillIssue(A,id))return "todo";return r.own.on&&r.help.on?"both":r.own.on?"sown":"shelp";}
 function skillChip(A,id){const r=D(A).p[id],on=!!(r&&r.on);return '<button type="button" class="opt '+chipState(A,id)+'" data-on="'+A.k+"|"+id+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+esc(A.chip[id]||A.PK[id].label)+'</button>';}
@@ -585,7 +585,8 @@ function refreshChip(A,id){const b=document.querySelector('[data-on="'+A.k+"|"+i
 function renderProg(A){
   const X=D(A),k=A.k;
   $(k+"-plist").innerHTML=A.groups.map(g=>{const on=g[1].filter(id=>X.p[id]&&X.p[id].on);
-    return '<div class="grp"><h3>'+esc(g[0])+(on.length?' · '+on.length+' ticked':'')+'</h3>'+(g[1].some(id=>isBehav(A,id))?'<p class="hint" style="margin:-2px 0 6px">Behaviours: choose whether each one occurs independently or with support. No targets needed.</p>':'')+'<div class="chips pchips">'+g[1].map(id=>skillChip(A,id)).join("")+'</div>'+(on.length?'<div class="pboxes">'+on.map(id=>prow(A,id)).join("")+'</div>':'')+'</div>';}).join("");
+    if(g[1].every(id=>isBehav(A,id)))return '<div class="grp"><h3>'+esc(g[0])+'</h3><p class="hint" style="margin:-2px 0 6px">For each behaviour worked on, choose one. Tap again to clear. No targets needed.</p><div class="pboxes">'+g[1].map(id=>behavRow(A,id)).join("")+'</div></div>';
+    return '<div class="grp"><h3>'+esc(g[0])+(on.length?' · '+on.length+' ticked':'')+'</h3><div class="chips pchips">'+g[1].map(id=>skillChip(A,id)).join("")+'</div>'+(on.length?'<div class="pboxes">'+on.map(id=>prow(A,id)).join("")+'</div>':'')+'</div>';}).join("");
   $(k+"-poth").innerHTML=X.oth.map((o,i)=>{const named=has((o.name||"").trim()),nm='<input class="prn-in" maxlength="60" data-on2="'+k+'|'+i+'" value="'+esc(o.name)+'" placeholder="Skill name" aria-label="Other skill '+(i+1)+'">';
     if(!named)return '<div class="prow" id="sk-'+sid(A,"o"+i)+'"><div class="prh">'+nm+'</div><div class="err" id="e-'+sid(A,"o"+i)+'" hidden></div></div>';
     O(A,i);return lvRow(A,"o",i,o,null,nm,"",sid(A,"o"+i));}).join("");
@@ -715,7 +716,7 @@ document.addEventListener("click",e=>{
 
   if(d.on){const[k,id]=d.on.split("|"),A=AR[k],r=P(A,id);r.on=!r.on;save();renderProg(A);refocus('[data-on="'+d.on+'"]');$("status").textContent="";return;}
   if(d.ps){const[k,id,lk,sb]=d.ps.split("|"),A=AR[k],L=P(A,id)[lk];L.sub=L.sub||{};L.sub[sb]=!L.sub[sb];clearErr(sid(A,id));save();renderProg(A);refocus('[data-ps="'+d.ps+'"]');return;}
-  if(d.rb){const[k,id,lk]=d.rb.split("|"),A=AR[k],r=P(A,id);r.own.on=lk==="own";r.help.on=lk==="help";clearErr(sid(A,id));save();renderProg(A);refocus('[data-rb="'+d.rb+'"]');return;}
+  if(d.rb){const[k,id,lk]=d.rb.split("|"),A=AR[k],r=P(A,id),was=r.on&&r[lk].on;r.own.on=!was&&lk==="own";r.help.on=!was&&lk==="help";r.on=!was;clearErr(sid(A,id));save();renderProg(A);refocus('[data-rb="'+d.rb+'"]');return;}
   if(d.lt){const[k,kind,key,lk]=d.lt.split("|"),A=AR[k],L=kind==="p"?P(A,key)[lk]:O(A,+key)[lk];L.on=!L.on;clearErr(sid(A,kind==="p"?key:"o"+key));save();renderProg(A);refocus('[data-lt="'+d.lt+'"]');return;}
   if(d.ag){const[k,key]=d.ag.split("|"),X=F[k];X.off[key]=!X.off[key];save();renderGoals(AR[k]);refocus('[data-ag="'+d.ag+'"]');return;}
   if(d.cs){const c=C();if(!c.str[d.cs]&&careStrCount()>=4){const m=$("care-strmsg");m.textContent="You can tick up to 4. Untick one first.";m.hidden=false;return;}c.str[d.cs]=!c.str[d.cs];$("care-strmsg").hidden=true;save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
