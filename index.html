@@ -243,7 +243,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="hint">Tick 2–4.</p>
     <div class="chips" id="care-str"></div>
     <p class="err" id="care-strmsg" hidden></p>
-    <p class="gl" style="margin-top:6px">A Memorable Moment</p>
+    <p class="gl" style="margin-top:6px">A Notable Moment</p>
     <p class="hint">Write it in your own words, in short simple sentences. Capitals, spacing and full stops are fixed for you below. Misspelt words are underlined in red.</p>
     <textarea class="genta plain" id="care-moment" rows="5" maxlength="1200" spellcheck="true" placeholder="e.g. in ek do ek do game partner was not there. he went and found a friend by himself and played the full game"></textarea>
     <div id="care-prev" hidden>
@@ -393,7 +393,7 @@ function careNote(){
   const mo=tidyText(c.moment);
   let p1="";
   if(st.length)p1=n+" brings "+joinList(st)+" into each session.";
-  if(mo)p1+=(p1?" ":"")+"A memorable moment from this period: "+mo;
+  if(mo)p1+=(p1?" ":"")+"A notable moment from this period: "+mo;
   if(!p1)return "";
   return p1;
 }
