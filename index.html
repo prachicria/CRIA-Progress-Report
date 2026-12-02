@@ -709,6 +709,70 @@ function statusText(A){const own=levelSentences(A,"own",false);return {own,help:
 function allGoals(A){const X=D(A);return autoGoals(A).filter(g=>!X.off[g.key]).map(g=>g.text).concat(X.goals.map(g=>(g||"").trim()).filter(Boolean));}
 function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:genNote(A)).replace(GI,"").trim();}
 // ===== end skill areas =====
+// ===== Parent-friendly Skill Status (Word report) =====
+// Plain-English lead for each skill group, and a short parent name for each skill
+const FR={
+  m:{lead:{"Requesting Behaviours":"Good requesting habits","Basic Requests":"Ask for things","Complex Requests (Grammar)":"Use describing words when asking","Requesting Information":"Ask questions","Other Requests":"Other requests"},
+     pn:{calm:"waiting calmly without grabbing",eye:"looking at the person while asking",spont:"asking without being prompted",items:"items and activities",actions:"actions",attention:"attention",permission:"permission",future:"things for later",
+         g_adj:"describing words",g_prep:"position words",g_pron:"pronouns",g_adv:"how-words",
+         q_what:"“what”",q_where:"“where”",q_when:"“when”",q_who:"“who”",q_which:"“which”",q_how:"“how”",q_why:"“why”",q_aux:"“can / do / will”"},
+     pnf:{hbs:L=>joinList([["help","help"],["break","a break"],["stop","to stop"],["more","“more”"]].filter(x=>L.sub&&L.sub[x[0]]).map(x=>x[1])),
+          general:L=>"requests to "+joinList([["peers","peers"],["people","new people"]].filter(x=>L.sub&&L.sub[x[0]]).map(x=>x[1]))},
+     noEx:["calm","eye","spont"]},
+  t:{lead:{"Basics":"Name things around {him}","Describing":"Describe things","Grammar":"Use describing and position words","Combining words":"Put words together","Thinking":"Think and reason","Using it everywhere":"Use labels in new ways"},
+     pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures",actpics:"actions in pictures",actions:"actions",people:"people",places:"places",sounds:"sounds",body:"body parts",clothes:"clothes",feelings:"feelings",zones:"emotional zones",
+         assoc:"things that go together",parts:"parts of objects",featgiven:"features of objects",itemfeat:"objects from clues",itemcat:"items in a group",catitems:"categories",func:"objects from what they do",funcitem:"what things are used for",clock:"telling time",
+         adj:"describing words",pron:"pronouns",adv:"how-words",prep:"position words",
+         twocomp:"two-word phrases",adjnoun:"two-word phrases",threecomp:"three-word phrases",carrier:"phrases like “I see a…”",describe:"describing pictures in sentences",
+         flex:"describing one thing in different ways",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",absurd:"spotting what is wrong or missing",negation:"finding the odd one out",
+         newlab:"learning new words quickly",obsname:"learning names by watching",spont:"naming things without being asked",env:"naming things when out and about",novel:"naming new pictures and items",general:"naming things with new people and in new places"},
+     pnf:{},noEx:["flex","yesno","picture","absurd","negation","spont","newlab","general"]}
+};
+// Turn a "Mastered" box into at most 3 short, clean examples
+function shortEx(ex,id,k){
+  const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
+  if(!ex)return [];
+  const parts=[];let depth=0,cur="";
+  for(const ch of ex){if(ch==="(")depth++;if(ch===")")depth=Math.max(0,depth-1);if((ch===","||ch===";")&&depth===0){parts.push(cur);cur="";}else cur+=ch;}
+  parts.push(cur);
+  const out=[],seen=new Set(),WH=/^(who|what|where|which|when|how|why)\b/i;let swallow=false;
+  parts.forEach(x=>{
+    x=x.trim();if(!x)return;
+    const hasColon=x.indexOf(": ")>0;
+    if(swallow&&!hasColon&&!(whOk&&WH.test(x)))return;  // children of "shirt: sleeves, button" or "where do you see swing, slide"
+    swallow=false;
+    if(/^(ex\.|e\.g\.)/i.test(x)||/\d+\s*components?|\bnoun\b|^(basic|class|adjective|feature)$/i.test(x))return;
+    x=x.replace(/^what do you see in (the )?/i,"");
+    if(/^where do you see/i.test(x)){swallow=true;return;}
+    if(hasColon){const a=x.split(": ")[0],b=x.slice(a.length+2);if(WH.test(a))x=b;else{x=a;swallow=nest;}}
+    else if(whOk&&WH.test(x)){const m=x.match(/\(([^)]+)\)/);if(!m)return;x=m[1];}
+    x=x.replace(/\s*\([^)]*\)\s*/g," ").replace(/[?]/g,"").replace(/\s+/g," ").trim();
+    if(!x||x.length>40)return;
+    const k=x.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(x);});
+  return out.slice(0,3);
+}
+// Bullets for one level ("own" or "help"): [{lead, text}]
+function statusBullets(A,lk){
+  const X=D(A),fr=FR[A.k],out=[];
+  A.groups.forEach(g=>{
+    const items=[];const seenPn=new Set();
+    g[1].forEach(id=>{const r=X.p[id];if(!r||!r.on)return;P(A,id);const L=r[lk];if(!L.on||!subsOk(A,id,L))return;
+      let name=fr.pnf[id]?fr.pnf[id](L):(fr.pn[id]||A.PK[id].label.toLowerCase());
+      const ex=fr.noEx.includes(id)?[]:shortEx(L.ex,id,A.k);
+      const key=name;if(seenPn.has(key)){const it=items.find(i=>i.name===key);ex.forEach(e=>{if(it.ex.length<3&&!it.ex.includes(e))it.ex.push(e);});return;}
+      seenPn.add(key);items.push({name,ex});});
+    if(!items.length)return;
+    const text=g[0]==="Requesting Information"?joinList(items.map(i=>i.name))+(()=>{const e=items.flatMap(i=>i.ex).slice(0,3);return e.length?" (e.g. "+e.join(", ")+")":"";})()
+      :joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex.join(", ")+")":"")));
+    out.push({lead:pro(fr.lead[g[0]]||g[0]),text});
+  });
+  const oth=X.oth.map((o,i)=>{if(!has((o.name||"").trim()))return null;O(A,i);if(!o[lk].on)return null;const nm=o.name.trim(),ex=shortEx(o[lk].ex,null,A.k);return (/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm)+(ex.length?" ("+ex.join(", ")+")":"");}).filter(Boolean);
+  if(oth.length)out.push({lead:"Other skills",text:joinList(oth)});
+  return out;
+}
+function statusIntro(lk){const n=firstName()||"The child";return lk==="own"?n+" can now independently:":"With support, "+n+" is working on:";}
+// ===== end parent-friendly status =====
+
 // ===== Paste shortcut (Manding): turn a pasted list of mands into ticks + targets =====
 const PASTE_WH={who:"q_who",where:"q_where",what:"q_what",which:"q_which",when:"q_when",how:"q_how",why:"q_why"};
 function pasteClean(t){t=(t||"").replace(/\s+/g," ").trim().replace(/^[\(\[]\s*|\s*[\)\]]$/g,"").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g," ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
@@ -970,10 +1034,11 @@ function buildDocx(){
     kids.push(p(run(A.title,{bold:true,size:30,color:PURPLE}),{spacing:{before:320,after:120},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
     const rs=A.q1s();
     if(rs){kids.push(h(A.howHead(firstName()||"the child"),22));kids.push(p(run(rs)));}
-    const st=statusText(A);
-    if(st.own||st.help)kids.push(h("Skill Status/Progress",22));
-    if(st.own)kids.push(p([run(" Mastered (on own) ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+st.own)],{spacing:{before:60,after:100}}));
-    if(st.help)kids.push(p([run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+st.help)],{spacing:{before:60,after:100}}));
+    const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
+    if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
+    const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
+    if(so.length){kids.push(p([run(" Mastered (on own) ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+statusIntro("own"))],{spacing:{before:60,after:60}}));so.forEach(blt);}
+    if(sh.length){kids.push(p([run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+statusIntro("help"))],{spacing:{before:120,after:60}}));sh.forEach(blt);}
     const gl=allGoals(A);
     if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(p(run(t),{numbering:{reference:"goals",level:0,instance:ai+1},spacing:{after:60}})));}
     const gn=noteText(A);
