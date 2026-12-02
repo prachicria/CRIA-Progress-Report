@@ -125,6 +125,17 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .jump{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px;display:flex;gap:6px;overflow-x:auto;margin-inline:-16px;padding-inline:16px;border-bottom:1px solid var(--line)}
 .jump button{flex:none;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
 .jump button:hover{border-color:var(--blue);color:var(--blue)}
+/* Step-by-step mode on phones */
+.step{display:flex;flex-direction:column;gap:16px}
+.stepnav,.stepinfo{display:none}
+body.stepmode .step{display:none}
+body.stepmode .step.cur{display:flex}
+body.stepmode .stepnav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+body.stepmode .stepinfo{display:block;font-size:12px;color:var(--muted);text-align:center}
+body.stepmode .dlrow{display:none}
+body.stepmode .jump button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.stepback{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.stepback:disabled{opacity:.45}
 section,.sec{scroll-margin-top:64px}
 .status{font-size:13px;text-align:center;min-height:18px}
 .status.ok{color:var(--ok)} .status.bad{color:var(--err)}
@@ -195,8 +206,9 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-care">Care Team</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button></nav>
 
+  <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
     <div class="gd">
@@ -222,7 +234,9 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
         <select id="f-hrs" aria-label="Hours per day" style="max-width:220px"><option value="0">Choose hours</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option><option value="3">3 hours</option></select></div>
     </div>
   </section>
+  </div>
 
+  <div class="step" data-step="care" data-label="Care Team Note">
   <section class="card" id="s-care">
     <h2 class="blue-h">Note by Care Team</h2>
     <p class="gl">What the Child Brings to Sessions:</p>
@@ -239,7 +253,9 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       <p class="hint genhint" id="care-hint"></p>
     </div>
   </section>
+  </div>
 
+  <div class="step" data-step="obj" data-label="Objectives">
   <section class="card" id="s-obj">
     <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
     <p id="objText" style="margin:0;font-size:14px"></p>
@@ -247,6 +263,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
     <div id="areas" class="areas2"></div>
   </section>
+  </div>
 
   <div id="areas-root" style="display:flex;flex-direction:column;gap:16px"></div>
 
@@ -254,6 +271,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 </div>
 
 <div class="bottom"><div class="in">
+  <div class="stepinfo" id="stepinfo"></div>
+  <div class="stepnav"><button type="button" class="stepback" id="stepBack">Back</button><button type="button" class="primary" id="stepNext">Next</button></div>
   <div class="dlrow"><button type="button" class="primary" id="dlw">Download Word</button></div>
   <div class="status" id="status" role="status"></div>
 </div></div>
@@ -717,24 +736,24 @@ let downloads=null;const inClaude=!!(window.claude&&window.claude.use);
 (async()=>{try{downloads=inClaude?await window.claude.use("downloads"):null;}catch(e){downloads=null;}})();
 
 function validateAll(){
-  if(!F.child.trim()){done(false,"Write the child's name at the top first.");$("f-child").focus();return false;}
-  if(!F.age||!(+F.age>0&&+F.age<30)){done(false,"Write the child's age in years.");$("f-age").focus();return false;}
-  if(!F.gender){done(false,"Choose the child's gender: Boy or Girl.");document.querySelector("[data-gen]").focus();return false;}
-  if(F.pe<F.ps){done(false,"Reporting period end can't be before the start.");$("f-pe").focus();return false;}
-  if(F.sm===""||F.sy===""){done(false,"Choose the therapy start month and year.");$("f-sm").focus();return false;}
-  if(+F.sy*12+(+F.sm)>2026*12+5+F.pe){done(false,"Therapy start date can't be after the reporting period.");$("f-sm").focus();return false;}
-  if(!therapists().length){done(false,"Write at least one therapist's name.");$("f-ther").focus();return false;}
-  if(!F.setting){done(false,"Choose the therapy setting: Online or Onsite.");document.querySelector("[data-set]").focus();return false;}
-  if(!DAYS.some(x=>F.days[x[0]])){done(false,"Tick the session days.");document.querySelector("[data-day]").focus();return false;}
-  if(!F.hrs){done(false,"Choose hours per day.");$("f-hrs").focus();return false;}
-  if(!chosenAreas().length){done(false,"Tick at least one area worked on.");document.querySelector("[data-ar]").focus();return false;}
-  if(careUsed()&&typeof C().edit!=="string"&&careStrCount()<2){done(false,"Note by Care Team: tick 2–4 things the child brings to sessions.");$("s-care").scrollIntoView({block:"start"});return false;}
+  if(!F.child.trim()){done(false,"Write the child's name at the top first.");goTo($("f-child"));return false;}
+  if(!F.age||!(+F.age>0&&+F.age<30)){done(false,"Write the child's age in years.");goTo($("f-age"));return false;}
+  if(!F.gender){done(false,"Choose the child's gender: Boy or Girl.");goTo(document.querySelector("[data-gen]"));return false;}
+  if(F.pe<F.ps){done(false,"Reporting period end can't be before the start.");goTo($("f-pe"));return false;}
+  if(F.sm===""||F.sy===""){done(false,"Choose the therapy start month and year.");goTo($("f-sm"));return false;}
+  if(+F.sy*12+(+F.sm)>2026*12+5+F.pe){done(false,"Therapy start date can't be after the reporting period.");goTo($("f-sm"));return false;}
+  if(!therapists().length){done(false,"Write at least one therapist's name.");goTo($("f-ther"));return false;}
+  if(!F.setting){done(false,"Choose the therapy setting: Online or Onsite.");goTo(document.querySelector("[data-set]"));return false;}
+  if(!DAYS.some(x=>F.days[x[0]])){done(false,"Tick the session days.");goTo(document.querySelector("[data-day]"));return false;}
+  if(!F.hrs){done(false,"Choose hours per day.");goTo($("f-hrs"));return false;}
+  if(!chosenAreas().length){done(false,"Tick at least one area worked on.");goTo(document.querySelector("[data-ar]"));return false;}
+  if(careUsed()&&typeof C().edit!=="string"&&careStrCount()<2){done(false,"Note by Care Team: tick 2–4 things the child brings to sessions.");goTo($("s-care"));return false;}
   for(const A of AL){
     if(!A.required&&!areaUsed(A))continue;const X=D(A);
-    for(const [g,lab,list] of A.q1groups){if(!list.some(m=>(X[g]||{})[m[0]])){done(false,A.short+": tick at least one option under \""+lab+"\".");$(A.k+"-q1").scrollIntoView({block:"center"});return false;}}
-    if(!skillCount(A)){done(false,A.short+": tick at least one skill under Skill Status/Progress.");$(A.k+"-plist").scrollIntoView({block:"start"});return false;}
+    for(const [g,lab,list] of A.q1groups){if(!list.some(m=>(X[g]||{})[m[0]])){done(false,A.short+": tick at least one option under \""+lab+"\".");goTo($(A.k+"-q1"));return false;}}
+    if(!skillCount(A)){done(false,A.short+": tick at least one skill under Skill Status/Progress.");goTo($(A.k+"-plist"));return false;}
     const {first,missing}=checkArea(A);
-    if(first){done(false,A.short+": "+missing+" ticked skill"+(missing>1?"s are":" is")+" not finished. Look for the red boxes.");first.scrollIntoView({behavior:"smooth",block:"center"});return false;}
+    if(first){done(false,A.short+": "+missing+" ticked skill"+(missing>1?"s are":" is")+" not finished. Look for the red boxes.");goTo(first);return false;}
   }
   return true;
 }
@@ -829,9 +848,31 @@ function buildDocx(){
   return Packer.toBlob(doc);
 }
 
-document.querySelector(".jump").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b){const el=$(b.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}});
+document.querySelector(".jump").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(!b)return;const el=$(b.dataset.jump);if(!el)return;
+  if(document.body.classList.contains("stepmode")){showStep(steps().indexOf(el.closest(".step")));}else el.scrollIntoView({behavior:"smooth",block:"start"});});
+// ----- step-by-step mode (phones) -----
+const MQ=window.matchMedia("(max-width:700px)");let stepI=0;
+try{stepI=+(localStorage.getItem(KEY+"-step")||0)||0;}catch(e){}
+function steps(){return [...document.querySelectorAll(".step")];}
+function showStep(i,scroll){
+  const st=steps();if(!st.length)return;stepI=Math.max(0,Math.min(i,st.length-1));
+  st.forEach((e,k)=>e.classList.toggle("cur",k===stepI));
+  $("stepinfo").textContent="Step "+(stepI+1)+" of "+st.length+" · "+st[stepI].dataset.label;
+  $("stepBack").disabled=stepI===0;
+  $("stepNext").textContent=stepI===st.length-1?"Download Word":"Next: "+st[stepI+1].dataset.label;
+  document.querySelectorAll(".jump [data-jump]").forEach(b=>{const el=$(b.dataset.jump);b.classList.toggle("on",!!el&&el.closest(".step")===st[stepI]);});
+  const on=document.querySelector(".jump button.on");if(on){const j=on.parentNode;j.scrollLeft=on.offsetLeft-j.clientWidth/2+on.clientWidth/2;}
+  if(scroll!==false)window.scrollTo({top:0});
+  try{localStorage.setItem(KEY+"-step",stepI);}catch(e){}
+}
+function setMode(){document.body.classList.toggle("stepmode",MQ.matches);if(MQ.matches)showStep(stepI,false);}
+if(MQ.addEventListener)MQ.addEventListener("change",setMode);else MQ.addListener(setMode);
+$("stepBack").addEventListener("click",()=>{$("status").textContent="";showStep(stepI-1);});
+$("stepNext").addEventListener("click",()=>{if(stepI===steps().length-1)$("dlw").click();else{$("status").textContent="";showStep(stepI+1);}});
+function goTo(el){if(!el)return;if(document.body.classList.contains("stepmode")){const i=steps().indexOf(el.closest(".step"));if(i>=0&&i!==stepI)showStep(i,false);}
+  el.scrollIntoView({behavior:"smooth",block:"center"});if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName))el.focus({preventScroll:true});}
 
-$("areas-root").innerHTML=AL.map(areaHTML).join("");
-syncFields();renderAllAreas();renderCare();
+$("areas-root").innerHTML=AL.map(A=>'<div class="step" data-step="'+A.k+'" data-label="'+A.short+'">'+areaHTML(A)+'</div>').join("");
+syncFields();renderAllAreas();renderCare();setMode();
 </script>
 </body></html>
