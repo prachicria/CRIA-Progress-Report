@@ -460,11 +460,11 @@ function lvBlock(A,kind,key,L,s,label,hint){
   const on=!!L.on,lvk=label==="On own"?"own":"help",ref=A.k+"|"+kind+"|"+key+"|"+lvk;
   return '<div class="lvblk'+(on?' on '+lvk:'')+'"><button type="button" class="opt lvt '+lvk+'" data-lt="'+ref+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>'+
     (on?'<div class="lvin">'+((s&&s.subs)?'<div class="chips">'+s.subs.map(x=>cbBtn("data-ps",A.k+"|"+key+"|"+lvk+"|"+x[0],!!(L.sub&&L.sub[x[0]]),x[1])).join("")+'</div>':'')+
-      '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="Example '+(lvk==="own"?"on own":"with help (optional)")+(hint?', '+esc(egHint(hint)):'')+'" aria-label="Example '+label+'"></div>':'')+'</div>';
+      '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"Targets mastered or how many, e.g. "+esc(hint?hint.replace(/^[^:]*: /,""):"cup, spoon")+" / more than 20":"Still working on (optional), e.g. "+esc(hint?hint.replace(/^[^:]*: /,""):"cup, spoon"))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div>':'')+'</div>';
 }
 function prow(A,id){
   const s=A.PK[id],r=P(A,id);
-  return '<div class="sk on" id="sk-'+sid(A,id)+'"><div class="skh"><span class="skt">'+esc(A.titlePrefix(id)+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. Write an example for On own (With help example is optional).</p>'+LVS.map(([k,l])=>lvBlock(A,"p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+sid(A,id)+'" hidden></div></div></div>';
+  return '<div class="sk on" id="sk-'+sid(A,id)+'"><div class="skh"><span class="skt">'+esc(A.titlePrefix(id)+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. For On own, write the targets mastered or how many (e.g. cup, spoon / more than 20).</p>'+LVS.map(([k,l])=>lvBlock(A,"p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+sid(A,id)+'" hidden></div></div></div>';
 }
 function renderProg(A){
   const X=D(A),k=A.k;
@@ -525,11 +525,11 @@ function checkArea(A){
     if(!r.own.on&&!r.help.on)m="Tick On own or With help (or both).";
     else for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
       if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]])){m=l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";break;}
-      if(k==="own"&&!has((L.ex||"").trim())){m=l+": write one example the child said.";break;}}
+      if(k==="own"&&!has((L.ex||"").trim())){m=l+": write the targets mastered or how many.";break;}}
     flag(sid(A,id),m);});
   X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(A,i);let m="";
     if(!o.own.on&&!o.help.on)m="Tick On own or With help (or both).";
-    else if(o.own.on&&!has((o.own.ex||"").trim()))m="On own: write one example the child said.";
+    else if(o.own.on&&!has((o.own.ex||"").trim()))m="On own: write the targets mastered or how many.";
     flag(sid(A,"o"+i),m);});
   return {first,missing};
 }
