@@ -155,6 +155,7 @@ section,.sec{scroll-margin-top:64px}
 .grp{margin-bottom:6px}
 .count:empty{display:none}
 #plist .grp:first-child h3{margin-top:0}
+.genp{margin:0;background:var(--purple-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,.gd input,.gd select{font-size:16px}}
 </style>
@@ -170,7 +171,7 @@ section,.sec{scroll-margin-top:64px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-goals">Future goals</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-goals">Future goals</button><button type="button" data-jump="s-gen">Parent note</button></nav>
 
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
@@ -234,6 +235,13 @@ section,.sec{scroll-margin-top:64px}
     <button type="button" class="newbtn" id="addGoal" style="align-self:flex-start">+ Add another goal</button>
   </section>
 
+  <section class="card" id="s-gen">
+    <h2>4. Note to Parents for Generalization</h2>
+    <p class="hint">Written for you from the skills marked <b>On own</b> in section 2. Untick any home example that doesn't fit this child.</p>
+    <div id="genx"></div>
+    <div id="genprev"></div>
+  </section>
+
   <p class="hint" style="text-align:center">Both files have blank lines for each therapist and the supervisor to sign. Your answers are saved on this device until you tap <b>Clear form</b>.</p>
 </div>
 
@@ -287,7 +295,7 @@ const YRS=[];for(let y=2026;y>=2015;y--)YRS.push(y);
 const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
-function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},goals:["","",""]};}
+function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
 function blank(){return{sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM()};}
 let F;
 try{F=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){F=null;}
@@ -296,7 +304,7 @@ const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
 if(!F.m||!F.m.p)F.m=blankM();
 if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
 delete F.r;delete F.mode;delete F.other;delete F.areas;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}renderNote();}
 function P(id){const r=F.m.p[id]||(F.m.p[id]={});if(!r.own)r.own={sub:{}};if(!r.help)r.help={sub:{}};if(r.lv){const L=r.lv===2?r.own:r.help;L.on=true;L.ex=L.ex||r.ex||"";L.sub=Object.assign({},r.sub||{});delete r.lv;delete r.ex;delete r.sub;}return r;}
 function O(i){const o=F.m.oth[i];if(!o.own)o.own={};if(!o.help)o.help={};if(o.lv){const L=o.lv===2?o.own:o.help;L.on=true;L.ex=L.ex||o.ex||"";delete o.lv;delete o.ex;}return o;}
 const LVS=[["own","On own"],["help","With help"]];
@@ -336,6 +344,55 @@ function renderProg(){
 }
 function phraseOf(id,L){const s=PK[id];if(s.subs){const w=s.subs.filter(x=>L&&L.sub&&L.sub[x[0]]).map(x=>x[2]);return s.ph(joinList(w));}return s.ph();}
 function goalOf(phrase){if(/without grabbing|eye contact/.test(phrase))return cap(phrase.replace(/^requests /,"request ").replace(/^makes /,"make "))+(/grabbing$/.test(phrase)?",":"")+" more consistently";let g=phrase.replace(/^requests /,"request ").replace(/^asks /,"ask ").replace(/^uses /,"use ");if(/without prompts$/.test(g))return cap(g)+" more often";return cap(g)+" on own";}
+// Note to parents: [encourage phrase, home example]. {he}/{him} use the gender chosen above.
+const GEN={
+  calm:["wait calmly and ask instead of grabbing","hold a favourite item and give it only after a calm request"],
+  eye:["look at the person when asking","hold the item near your face so {he} looks at you when asking"],
+  items:["request items and activities","keep favourite items in sight but out of reach"],
+  actions:["request actions (push, open, tickle)","pause during tickles, swings or pushes and wait for {him} to ask"],
+  more:["ask for \"more\"","give small portions of snacks or short turns at play"],
+  hbs:["ask for help or a break when needed","use tight lids or hard-to-open boxes and wait for {him} to ask for help"],
+  attention:["call for attention (\"look\", \"Mumma\")","stay nearby but busy, and respond when {he} calls you"],
+  missing:["ask for missing items","give a bowl without a spoon, or a puzzle with a piece missing"],
+  permission:["ask for permission (\"Can I…?\")","wait for \"Can I…?\" before {he} takes things that belong to others"],
+  info:["ask for information","move a favourite item to a new place so {he} asks where it is"],
+  yesno:["answer yes or no when offered something","offer choices at meals (\"Do you want juice?\")"],
+  q_what:["what","use a surprise bag or box and wait for \"What's inside?\""],
+  q_where:["where","hide a toy while {he} watches and wait for \"Where is it?\""],
+  q_when:["when","talk about the plan for the day and wait for \"When…?\""],
+  q_who:["who","play knock-knock or look at family photos and wait for \"Who is it?\""],
+  q_which:["which","offer two options without naming them"],
+  q_how:["how","give toys that need winding up or opening"],
+  q_why:["why","do something silly, like putting a shoe on your hand, and wait for \"Why?\""],
+  q_aux:["can / do / will","pause before a game so {he} asks \"Can I play?\""],
+  g_adj:["use describing words (big, red, hot)","offer the same item in two colours or sizes and wait for {him} to say which"],
+  g_prep:["use position words (in, on, under)","during tidy-up, ask {him} to tell you where things go"],
+  g_pron:["use I, me, my and you","take turns in play (\"my turn\", \"your turn\")"],
+  g_adv:["use how-words (slowly, fast, loudly)","during swing or car play, wait for \"slowly\" or \"fast\""],
+  spont:["ask without being prompted","set up a routine, then step back and wait instead of offering"],
+  future:["ask for things that will happen later","show a simple picture plan of the day"],
+  general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
+};
+function firstName(){return (F.child.trim().split(/\s+/)[0])||"";}
+function pro(t){const n=firstName()||"the child";const he=F.gender==="Boy"?"he":F.gender==="Girl"?"she":n,him=F.gender==="Boy"?"him":F.gender==="Girl"?"her":n;return t.replace(/\{he\}/g,he).replace(/\{him\}/g,him);}
+function genSkills(){return PROG.map(p=>p[0]).filter(id=>GEN[id]&&F.m.p[id]&&F.m.p[id].on&&F.m.p[id].own&&F.m.p[id].own.on);}
+function genNote(){
+  const ids=genSkills();if(!ids.length)return "";
+  const gx=F.m.gx||{},enc=[],qw=[];
+  ids.forEach(id=>{if(/^q_/.test(id)){if(!qw.length)enc.push(null);qw.push("\""+GEN[id][0]+"\"");}else enc.push(GEN[id][0]);});
+  const encT=enc.map(e=>e===null?"ask "+joinList(qw)+" questions":e);
+  const ex=ids.filter(id=>!gx[id]).map(id=>pro(GEN[id][1]));
+  const n=firstName()||"the child";
+  let t="Encourage "+n+" to "+joinList(encT)+" during daily routines, play and community outings.";
+  if(ex.length)t+=" Provide natural opportunities to practise, for example: "+(ex.length<2?ex[0]:ex.slice(0,-1).join("; ")+"; and "+ex[ex.length-1])+".";
+  return t+" Reinforce independent communication across different people and environments.";
+}
+function renderNote(){
+  const gx=$("genx");if(!gx)return;const ids=genSkills(),off=F.m.gx||{};
+  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home examples</p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc((/^q_/.test(id)?"Question word: ":"")+PK[id].label)+'</span>'+esc(cap(pro(GEN[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
+  const t=genNote();
+  $("genprev").innerHTML=t?'<p class="gl" style="margin:10px 0 6px">What parents will read</p><p class="genp">'+esc(t)+'</p>':'';
+}
 function autoGoals(){
   const out=[];
   PROG.forEach(p=>{const r=F.m.p[p[0]];if(r&&r.on){P(p[0]);if(r.help.on&&(!PK[p[0]].subs||Object.values(r.help.sub||{}).some(Boolean)))out.push({key:p[0],text:goalOf(phraseOf(p[0],r.help))});}});
@@ -373,6 +430,7 @@ document.addEventListener("click",e=>{
   if(d.ps){const[id,lk,k]=d.ps.split("|");const L=P(id)[lk];L.sub=L.sub||{};L.sub[k]=!L.sub[k];clearErr(id);save();renderProg();refocus('[data-ps="'+d.ps+'"]');return;}
   if(d.lt){const[kind,key,lk]=d.lt.split("|");const L=kind==="p"?P(key)[lk]:O(+key)[lk];L.on=!L.on;clearErr(kind==="p"?key:"o"+key);save();renderProg();refocus('[data-lt="'+d.lt+'"]');return;}
   if(d.ag){F.m.off[d.ag]=!F.m.off[d.ag];save();renderGoals();refocus('[data-ag="'+d.ag+'"]');return;}
+  if(d.gx){F.m.gx=F.m.gx||{};F.m.gx[d.gx]=!F.m.gx[d.gx];save();refocus('[data-gx="'+d.gx+'"]');return;}
 });
 $("addGoal").addEventListener("click",()=>{if(F.m.goals.length<8){F.m.goals.push("");save();renderGoals();refocus('[data-g="'+(F.m.goals.length-1)+'"]');}});
 document.addEventListener("input",e=>{
@@ -534,6 +592,8 @@ function buildDocx(){
   if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
   const gl=allGoals();
   if(gl.length){kids.push(h("Future goals",22));gl.forEach(t=>kids.push(num(t)));}
+  const gn=genNote();
+  if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(gn)));}
   kids.push(h("Sign-off"));
   kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
   const sigRows=[new TableRow({children:[lab(""),lab("Name"),lab("Signature"),lab("Date")]})]
@@ -550,6 +610,6 @@ function buildDocx(){
 
 document.querySelector(".jump").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b){const el=$(b.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}});
 
-syncFields();renderQ1();renderProg();
+syncFields();renderQ1();renderProg();renderNote();
 </script>
 </body></html>
