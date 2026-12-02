@@ -243,7 +243,7 @@ section,.sec{scroll-margin-top:64px}
     <div id="genx"></div>
     <div id="genprev" hidden>
       <div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What parents will read</p><button type="button" class="newbtn" id="genReset" hidden>Use suggested text</button></div>
-      <textarea id="genta" rows="7" maxlength="1500" aria-label="Note to parents"></textarea>
+      <textarea id="genta" rows="9" maxlength="1500" aria-label="Note to parents"></textarea>
       <p class="hint" id="genhint"></p>
     </div>
   </section>
@@ -389,9 +389,8 @@ function genNote(){
   const encT=enc.map(e=>e===null?"ask "+joinList(qw)+" questions":e);
   const ex=ids.filter(id=>!gx[id]).map(id=>pro(GEN[id][1]));
   const n=firstName()||"the child";
-  let t="Encourage "+n+" to "+joinList(encT)+" during daily routines, play and community outings.";
-  if(ex.length){const l=ex.length<2?ex[0]:ex.length===2?ex[0]+" and "+ex[1]:ex.slice(0,-1).join("; ")+"; and "+ex[ex.length-1];t+=" Provide natural opportunities to practise, for example: "+l+(/[?!]"$/.test(l)?"":".");}
-  return t+" Reinforce independent communication across different people and environments.";
+  const B="\n\u2022 ",end=x=>/[.?!]"?$/.test(x)?x:x+".";
+  return "To practice mastered skills at home, you can:"+B+end("Encourage "+n+" to "+joinList(encT)+" during daily routines, play and community outings")+ex.map(x=>B+end(cap(x))).join("")+B+"Reinforce independent communication across different people and environments.";
 }
 function renderNote(){
   const gx=$("genx");if(!gx)return;const ids=genSkills(),off=F.m.gx||{};
@@ -606,7 +605,7 @@ function buildDocx(){
   const gl=allGoals();
   if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(num(t)));}
   const gn=typeof F.m.genEdit==="string"?F.m.genEdit.trim():genNote();
-  if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(gn)));}
+  if(gn){kids.push(h("Note to Parents for Generalization",22));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
   kids.push(h("Sign-off"));
   kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
   const sigRows=[new TableRow({children:[lab(""),lab("Name"),lab("Signature"),lab("Date")]})]
