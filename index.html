@@ -35,6 +35,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:20px 120px}
 .wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .head-left{display:flex;align-items:center;gap:14px}
+header .logo{display:block;height:53px;width:auto;flex:none}
 h1{font-size:19px;font-weight:600;margin:0}
 .sub{margin:2px 0 0;color:var(--muted);font-size:14px}
 .brand{font-weight:600;font-size:22px;letter-spacing:.02em}
@@ -132,9 +134,12 @@ section,.sec{scroll-margin-top:64px}
 <body>
 <div class="wrap">
   <header>
-    <div>
+    <div class="head-left">
+      <img class="logo" src="cria-logo.png" alt="CRIA logo" width="96" height="53">
+      <div>
       <h1>CRIA Progress Report</h1>
       <p class="sub">Fill in each part, then download it as a PDF or Word file.</p>
+      </div>
     </div>
   </header>
   <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-goals">Future goals</button></nav>
