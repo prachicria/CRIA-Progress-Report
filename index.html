@@ -380,21 +380,23 @@ const GEN={
   general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
 };
 function firstName(){return (F.child.trim().split(/\s+/)[0])||"";}
-function pro(t){const n=firstName()||"the child";const he=F.gender==="Boy"?"he":F.gender==="Girl"?"she":n,him=F.gender==="Boy"?"him":F.gender==="Girl"?"her":n;return t.replace(/\{he\}/g,he).replace(/\{him\}/g,him);}
-function genSkills(){return PROG.map(p=>p[0]).filter(id=>{const r=F.m.p[id];return GEN[id]&&r&&r.on&&r.own&&r.own.on&&(!PK[id].subs||Object.values(r.own.sub||{}).some(Boolean));});}
+function pro(t){const n=firstName()||"the child";const he=F.gender==="Boy"?"he":F.gender==="Girl"?"she":n,him=F.gender==="Boy"?"him":F.gender==="Girl"?"her":n;const his=F.gender==="Boy"?"his":F.gender==="Girl"?"her":n+"'s";return t.replace(/\{he\}/g,he).replace(/\{him\}/g,him).replace(/\{his\}/g,his);}
+function genSkills(){const ord=PGROUPS.slice(1).concat(PGROUPS.slice(0,1)).flatMap(g=>g[1]);return ord.filter(id=>{const r=F.m.p[id];return GEN[id]&&r&&r.on&&r.own&&r.own.on&&(!PK[id].subs||Object.values(r.own.sub||{}).some(Boolean));});}
 function genNote(){
   const ids=genSkills();if(!ids.length)return "";
   const gx=F.m.gx||{},enc=[],qw=[];
   ids.forEach(id=>{if(/^q_/.test(id)){if(!qw.length)enc.push(null);qw.push("\""+GEN[id][0]+"\"");}else enc.push(GEN[id][0]);});
-  const encT=enc.map(e=>e===null?"ask "+joinList(qw)+" questions":e);
-  const ex=ids.filter(id=>!gx[id]).map(id=>pro(GEN[id][1]));
-  const n=firstName()||"the child";
-  const B="\n\u2022 ",end=x=>/[.?!]"?$/.test(x)?x:x+".";
-  return "To practice mastered skills at home, you can:"+B+end("Encourage "+n+" to "+joinList(encT)+" during daily routines, play and community outings")+ex.map(x=>B+end(cap(x))).join("")+B+"Reinforce independent communication across different people and environments.";
+  let encT=enc.map(e=>e===null?"ask "+joinList(qw)+" questions":e);
+  encT=encT.slice(0,3);
+  const ex=ids.filter(id=>!gx[id]).slice(0,2).map(id=>pro(GEN[id][1]));
+  const n=firstName()||"the child",B="\n\u2022 ",end=x=>/[.?!]"?$/.test(x)?x:x+".";
+  let t="To practice mastered skills at home, you can:"+B+end("Give "+n+" lots of chances to "+joinList(encT)+" during meals, play and outings");
+  if(ex.length)t+=B+end("For example, "+ex.join(", or "));
+  return t+B+cap(pro("when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."));
 }
 function renderNote(){
   const gx=$("genx");if(!gx)return;const ids=genSkills(),off=F.m.gx||{};
-  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home examples</p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc((/^q_/.test(id)?"Question word: ":"")+PK[id].label)+'</span>'+esc(cap(pro(GEN[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
+  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc((/^q_/.test(id)?"Question word: ":"")+PK[id].label)+'</span>'+esc(cap(pro(GEN[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
   const t=genNote();
   const ed=typeof F.m.genEdit==="string",ta=$("genta");
   $("genprev").hidden=!t&&!ed;
