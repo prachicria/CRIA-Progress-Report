@@ -350,16 +350,14 @@ const TPROG=[
   ["flex","Flexibility (many features of one item)","colour, shape, how many, what doing",null,()=>"labels more than one feature of the same item"],
   ["yesno","Labelling yes/no","\"Is this a ball?\" \"Yes\"",null,()=>"answers yes/no questions about labels"],
   ["picture","Picture comprehension (who/what)","\"Who is cooking?\"",null,()=>"answers who and what questions about pictures"],
-  ["problem","Problems and solutions","tyre puncture, then change the tyre",null,()=>"labels problems and their solutions"],
-  ["cause","Cause and effect","\"fell down, so crying\"",null,()=>"labels cause and effect"],
   ["newlab","Learning new labels quickly","learns a new word after a few tries",null,()=>"learns new labels quickly, without intensive teaching",()=>"is starting to learn new labels with less teaching"],
   ["spont","Spontaneous labelling","labels on own, without being asked",null,()=>"labels items and actions spontaneously, without prompts",()=>"is starting to label items and actions spontaneously, with occasional prompts"],
   ["env","Labelling in the environment","outside, in the park, on the road",null,()=>"labels things in the environment"],
   ["novel","Labelling new pictures/items","pictures not taught before",null,()=>"labels new pictures and items"],
   ["general","Labelling with new people and places","at home, school, new people",null,()=>"labels things with new people and in new places"]
 ];
-const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","places","sounds","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture","problem","cause"]],["Using it everywhere",["newlab","spont","env","novel","general"]]];
-const TCHIP={reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People (familiar, community helpers)",places:"Places (familiar, community)",sounds:"Sounds",body:"Body parts",clothes:"Clothing",feelings:"Feelings",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",problem:"Problems & solutions",cause:"Cause & effect",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
+const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","places","sounds","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture"]],["Using it everywhere",["newlab","spont","env","novel","general"]]];
+const TCHIP={reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People (familiar, community helpers)",places:"Places (familiar, community)",sounds:"Sounds",body:"Body parts",clothes:"Clothing",feelings:"Feelings",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
   reinf:["name favourite items","hold up a favourite snack or toy and wait for {him} to name it"],
@@ -394,8 +392,6 @@ const TGEN={
   flex:["describe the same thing in different ways","ask different questions about one toy: colour, size, how many"],
   yesno:["answer yes/no questions about things","hold up items and ask silly questions (\"Is this a banana?\")"],
   picture:["answer who and what questions about pictures","while reading, ask \"Who is cooking?\" or \"What is he holding?\""],
-  problem:["name problems and how to fix them","when something goes wrong (spilled water), ask what happened and what to do"],
-  cause:["explain why things happen","in stories and daily life, ask \"Why is he crying?\""],
   newlab:["learn new words","name new things you see together on outings"],
   spont:["name things without being asked","comment on interesting things and pause so {he} can share too"],
   env:["name things around {him}","on walks and drives, point out cars, birds and shops"],
@@ -413,7 +409,7 @@ const AR={
      noteEnd:"when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."},
   t:{k:"t",sec:"s-tact",title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
      q1:n=>"1. How does "+n+" currently label things?",
-     q1groups:[["len","Currently labels using",TLEN,""]],
+     q1groups:[["len","Currently labels using",TLEN,"row4"]],
      howHead:n=>"How "+n+" labels now",
      q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?(firstName()||"The child")+" currently labels mostly in "+joinList(ln)+".":"";},
      titlePrefix:()=>"",
