@@ -334,11 +334,11 @@ function lvBlock(kind,key,L,s,label,hint){
   const on=!!L.on,lvk=label==="On own"?"own":"help";
   return '<div class="lvblk'+(on?' on '+lvk:'')+'"><button type="button" class="opt lvt '+lvk+'" data-lt="'+kind+'|'+key+'|'+lvk+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>'+
     (on?'<div class="lvin">'+((s&&s.subs)?'<div class="chips">'+s.subs.map(x=>cbBtn("data-ps",key+"|"+lvk+"|"+x[0],!!(L.sub&&L.sub[x[0]]),x[1])).join("")+'</div>':'')+
-      '<input class="small" maxlength="80" data-ex="'+kind+'|'+key+'|'+lvk+'" value="'+esc(L.ex)+'" placeholder="Example '+(lvk==="own"?"on own":"with help")+(hint?', '+esc(egHint(hint)):'')+'" aria-label="Example '+label+'"></div>':'')+'</div>';
+      '<input class="small" maxlength="80" data-ex="'+kind+'|'+key+'|'+lvk+'" value="'+esc(L.ex)+'" placeholder="Example '+(lvk==="own"?"on own":"with help (optional)")+(hint?', '+esc(egHint(hint)):'')+'" aria-label="Example '+label+'"></div>':'')+'</div>';
 }
 function prow(id){
   const s=PK[id],r=P(id);
-  return '<div class="sk on" id="sk-'+id+'"><div class="skh"><span class="skt">'+esc((/^q_/.test(id)?"Question word: ":"")+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. Write one example for each.</p>'+LVS.map(([k,l])=>lvBlock("p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+id+'" hidden></div></div></div>';
+  return '<div class="sk on" id="sk-'+id+'"><div class="skh"><span class="skt">'+esc((/^q_/.test(id)?"Question word: ":"")+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. Write an example for On own (With help example is optional).</p>'+LVS.map(([k,l])=>lvBlock("p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+id+'" hidden></div></div></div>';
 }
 function renderProg(){
   $("plist").innerHTML=PGROUPS.map(g=>{const on=g[1].filter(id=>F.m.p[id]&&F.m.p[id].on);
@@ -483,11 +483,11 @@ function checkManding(){
     if(!r.own.on&&!r.help.on)m="Tick On own or With help (or both).";
     else for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
       if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]])){m=l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";break;}
-      if(!has((L.ex||"").trim())){m=l+": write one example the child said.";break;}}
+      if(k==="own"&&!has((L.ex||"").trim())){m=l+": write one example the child said.";break;}}
     flag(id,m);});
   F.m.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(i);let m="";
     if(!o.own.on&&!o.help.on)m="Tick On own or With help (or both).";
-    else for(const [k,l] of LVS){if(o[k].on&&!has((o[k].ex||"").trim())){m=l+": write one example the child said.";break;}}
+    else for(const [k,l] of LVS){if(k==="own"&&o[k].on&&!has((o[k].ex||"").trim())){m=l+": write one example the child said.";break;}}
     flag("o"+i,m);});
   return {first,missing};
 }
