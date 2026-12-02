@@ -356,7 +356,7 @@ if(!F.t||!F.t.p)F.t=blankM();
 if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
 delete F.r;delete F.mode;delete F.other;delete F.areas;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();}
-const LVS=[["own","On own"],["help","With help"]];
+const LVS=[["own","Mastered"],["help","With help"]];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function joinList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
 function cap(s){return s?s[0].toUpperCase()+s.slice(1):s;}
@@ -554,9 +554,9 @@ function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=
 
 function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><p class="hint">Tick each skill worked on this period, then choose <b>On own</b>, <b>With help</b> or both. Under <b>Mastered</b>, write the targets mastered or how many (e.g. cup, spoon / more than 20).</p><div class="legend"><span><b class="lg sown"></b>On own</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
-  '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills marked <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
-  '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>On own</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
+  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><p class="hint">Tick each skill worked on this period, then mark what the child can do: <b>Mastered (on own)</b> = targets the child does independently. <b>With help</b> = targets the child can do with support, if any. Under Mastered, write the targets or how many (e.g. cup, spoon / more than 20).</p><div class="legend"><span><b class="lg sown"></b>Mastered (on own)</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+  '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills with targets <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
+  '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
   '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
   '<p class="genintro">To practice mastered skills at home, you can:</p><textarea class="genta" id="'+k+'-genta" data-genta="'+k+'" rows="9" maxlength="1500" aria-label="Note to parents"></textarea><p class="hint genhint" id="'+k+'-genhint"></p></div></section>';}
 
@@ -568,12 +568,12 @@ function renderQ1(A){
 function lvBtn(A,kind,key,L,lvk,label){const on=!!L.on;return '<button type="button" class="opt lvt '+lvk+'" data-lt="'+A.k+"|"+kind+"|"+key+"|"+lvk+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>';}
 function lvLine(A,kind,key,L,s,lvk,hint){
   if(!L.on)return "";const ref=A.k+"|"+kind+"|"+key+"|"+lvk,eg=hint?hint.replace(/^[^:]*: /,""):"cup, spoon";
-  return '<div class="lvline '+lvk+'"><span class="lvlab">'+(lvk==="own"?"Mastered":"Working on")+'</span><div class="lvfld">'+
+  return '<div class="lvline '+lvk+'"><span class="lvlab">'+(lvk==="own"?"Mastered":"With help")+'</span><div class="lvfld">'+
     ((s&&s.subs)?'<div class="chips">'+s.subs.map(x=>cbBtn("data-ps",A.k+"|"+key+"|"+lvk+"|"+x[0],!!(L.sub&&L.sub[x[0]]),x[1])).join("")+'</div>':'')+
-    '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"e.g. "+esc(eg)+" / more than 20":"(optional) e.g. "+esc(eg))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div></div>';
+    '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"e.g. "+esc(eg)+" / more than 20":"(optional) targets done with help, e.g. "+esc(eg))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div></div>';
 }
 function lvRow(A,kind,key,r,s,title,hint,eid){
-  return '<div class="prow" id="sk-'+eid+'"><div class="prh">'+title+'<span class="seg">'+lvBtn(A,kind,key,r.own,"own","On own")+lvBtn(A,kind,key,r.help,"help","With help")+'</span></div>'+
+  return '<div class="prow" id="sk-'+eid+'"><div class="prh">'+title+'<span class="seg">'+lvBtn(A,kind,key,r.own,"own","Mastered (on own)")+lvBtn(A,kind,key,r.help,"help","With help")+'</span></div>'+
     lvLine(A,kind,key,r.own,s,"own",hint)+lvLine(A,kind,key,r.help,s,"help",hint)+'<div class="err" id="e-'+eid+'" hidden></div></div>';
 }
 function prow(A,id){const s=A.PK[id],r=P(A,id);return lvRow(A,"p",id,r,s,'<span class="prn">'+esc(A.titlePrefix(id)+s.label)+'</span>',s.hint,sid(A,id));}
@@ -610,7 +610,7 @@ function genNote(A){
 const GI="To practice mastered skills at home, you can:";
 function renderNote(A){
   const k=A.k,gx=$(k+"-genx");if(!gx)return;const X=D(A),ids=genSkills(A),off=X.gx||{};
-  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home Examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
+  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home Examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>Mastered (on own)</b>.</p>';
   const t=genNote(A),ed=typeof X.genEdit==="string",ta=$(k+"-genta");
   if(ed&&X.genEdit.indexOf(GI)===0)X.genEdit=X.genEdit.slice(GI.length).replace(/^\s+/,"");
   $(k+"-genprev").hidden=!t&&!ed;
@@ -633,13 +633,13 @@ function renderGoals(A){
 function renderArea(A){renderQ1(A);renderProg(A);renderNote(A);}
 function renderAllAreas(){AL.forEach(renderArea);}
 function skillIssue(A,id){const r=D(A).p[id];if(!r||!r.on)return "";P(A,id);const s=A.PK[id];
-  if(!r.own.on&&!r.help.on)return "Choose On own, With help or both.";
+  if(!r.own.on&&!r.help.on)return "Choose Mastered (on own), With help or both.";
   for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
     if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]]))return l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";
     if(k==="own"&&!has((L.ex||"").trim()))return "Mastered: write the targets mastered or how many.";}
   return "";}
 function othIssue(A,i){const o=D(A).oth[i];if(!has((o.name||"").trim()))return "";O(A,i);
-  if(!o.own.on&&!o.help.on)return "Choose On own, With help or both.";
+  if(!o.own.on&&!o.help.on)return "Choose Mastered (on own), With help or both.";
   if(o.own.on&&!has((o.own.ex||"").trim()))return "Mastered: write the targets mastered or how many.";return "";}
 function checkArea(A){
   let first=null,missing=0;const X=D(A);
@@ -856,7 +856,7 @@ function buildDocx(){
     if(rs){kids.push(h(A.howHead(firstName()||"the child"),22));kids.push(p(run(rs)));}
     const st=statusText(A);
     if(st.own||st.help)kids.push(h("Skill Status/Progress",22));
-    if(st.own)kids.push(p([run(" On own ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+st.own)],{spacing:{before:60,after:100}}));
+    if(st.own)kids.push(p([run(" Mastered (on own) ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+st.own)],{spacing:{before:60,after:100}}));
     if(st.help)kids.push(p([run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+st.help)],{spacing:{before:60,after:100}}));
     const gl=allGoals(A);
     if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(p(run(t),{numbering:{reference:"goals",level:0,instance:ai+1},spacing:{after:60}})));}
