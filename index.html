@@ -159,6 +159,13 @@ section,.sec{scroll-margin-top:64px}
 .genta:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .genhint{margin-top:6px}
 .genintro{margin:0 0 6px;font-size:14px;font-weight:500}
+/* Areas worked on: two columns of compact tick boxes */
+.areas2{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.areas2 .sk{margin:0}
+.areas2 .skh{padding:4px 10px}
+.areas2 .tick{min-height:34px;font-size:12.5px;line-height:1.3;gap:8px}
+.areas2 .cb{width:20px;height:20px;font-size:12px}
+@media (max-width:520px){.areas2{grid-template-columns:1fr}}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
 </style>
@@ -208,7 +215,7 @@ section,.sec{scroll-margin-top:64px}
     <p id="objText" style="margin:0;font-size:14px"></p>
     <p class="gl" style="margin-top:4px">Areas worked on</p>
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
-    <div id="areas" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="areas" class="areas2"></div>
   </section>
 
   <div id="areas-root" style="display:flex;flex-direction:column;gap:16px"></div>
