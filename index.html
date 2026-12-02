@@ -201,7 +201,7 @@ section,.sec{scroll-margin-top:64px}
   <h2 class="sec" id="s-mand">Manding (Requesting)</h2>
 
   <section class="card">
-    <h2 id="q1h">1. How does the child currently request items/activities?</h2>
+    <h2 id="q1h">1. How does the child currently request items/activities/actions etc.?</h2>
     <div><p class="gl">Mode</p><div id="mmode" class="chips row4"></div></div>
     <div><p class="gl">Currently requests using</p><div id="mlen" class="chips"></div></div>
     <p class="hint">Tick all that apply.</p>
@@ -251,6 +251,7 @@ const PROG=[
   ["spont","Requesting spontaneously","asks without being prompted",null,()=>"requests spontaneously, without prompts"],
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
+const PGROUPS=[["Basics",["items","actions","hbs","attention","missing","permission","yesno"]],["Using question words while requesting",["qw"]],["Using grammar while requesting",["desc"]],["Using it everywhere",["spont","general"]]];
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Comprehension (Receptive Language)"],["exp","Communication (Expressive Language - Requesting, Labelling, Conversation etc.)"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play & Leisure Skills (Social, Object etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
@@ -282,7 +283,7 @@ function cbBtn(attr,val,on,label){return '<button type="button" class="opt" '+at
 function childName(){return F.child.trim()||"the child";}
 
 function renderQ1(){
-  $("q1h").textContent="1. How does "+childName()+" currently request items/activities?";
+  $("q1h").textContent="1. How does "+childName()+" currently request items/activities/actions etc.?";
   $("mmode").innerHTML=MODE2.map(m=>cbBtn("data-mm",m[0],!!F.m.mode[m[0]],m[1])).join("");
   $("mlen").innerHTML=LEN.map(m=>cbBtn("data-ml",m[0],!!F.m.len[m[0]],m[1])).join("");
 }
@@ -301,7 +302,7 @@ function prow(id){
   return '<div class="sk'+(on?' on':'')+'" id="sk-'+id+'"><div class="skh"><button type="button" class="tick" data-on="'+id+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(s.label)+(on?'':'<span class="ph">'+esc(egHint(s.hint))+'</span>')+'</span></button></div>'+body+'</div>';
 }
 function renderProg(){
-  $("plist").innerHTML=PROG.map(p=>prow(p[0])).join("");
+  $("plist").innerHTML=PGROUPS.map(g=>'<div class="grp"><h3>'+esc(g[0])+'</h3><div>'+g[1].map(prow).join("")+'</div></div>').join("");
   $("poth").innerHTML=F.m.oth.map((o,i)=>'<div class="oth" id="sk-o'+i+'"><input maxlength="60" data-on2="'+i+'" value="'+esc(o.name)+'" placeholder="Skill name" aria-label="Other skill '+(i+1)+'">'+
     (has((o.name||"").trim())?(O(i),LVS.map(([k,l])=>lvBlock("o",i,o[k],null,l,"")).join("")):'')+
     '<div class="err" id="e-o'+i+'" hidden></div></div>').join("");
