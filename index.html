@@ -174,6 +174,7 @@ section,.sec{scroll-margin-top:64px}
 .card h2.blue-h{color:var(--blue)}
 .gd .toplab,.toplab{font-size:12px!important;font-weight:500;color:var(--ink)!important}
 .sublab{font-size:11px;color:var(--muted)}
+label.sublab{display:flex;flex-direction:column;gap:4px}
 .areas2 .tick{font-size:13px}
 #objText,.genintro{font-size:14px}
 .card>.gl+.hint{margin-top:-12px}
@@ -218,6 +219,27 @@ section,.sec{scroll-margin-top:64px}
         <div class="days" role="group" aria-label="Session days"></div>
         <p class="sublab" style="margin:10px 0 6px">Hours per Day</p>
         <select id="f-hrs" aria-label="Hours per day" style="max-width:220px"><option value="0">Choose hours</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option><option value="3">3 hours</option></select></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-care">
+    <h2 class="blue-h">Note by Care Team &amp; Memorable Moment</h2>
+    <p class="hint">Tick and choose. The note below is written for you.</p>
+    <p class="gl" id="care-strh">What the Child Brings to Sessions</p>
+    <p class="hint">Tick 2–4.</p>
+    <div class="chips" id="care-str"></div>
+    <p class="gl" style="margin-top:6px">Memorable Moment</p>
+    <div class="per"><label class="sublab">Activity type<select id="care-act"></select></label><label class="sublab">Activity name (optional)<input id="care-actname" maxlength="40" autocomplete="off" placeholder="e.g. Ek Do Ek Do" spellcheck="true"></label></div>
+    <p class="sublab" id="care-didh" style="margin:4px 0 -4px">What the Child Did (tick 1–2)</p>
+    <div class="areas2" id="care-did"></div>
+    <label class="sublab">Something else (optional, short phrase)<input id="care-other" maxlength="80" autocomplete="off" placeholder="e.g. sang the whole song with the group" spellcheck="true"></label>
+    <p class="gl" style="margin-top:6px">What This Shows</p>
+    <p class="hint">Ticked for you from what the child did. Change if needed.</p>
+    <div class="chips" id="care-show"></div>
+    <div id="care-prev" hidden>
+      <div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" id="care-reset" hidden>Use suggested text</button></div>
+      <textarea class="genta" id="care-ta" rows="8" maxlength="2000" aria-label="Note by care team" spellcheck="true"></textarea>
+      <p class="hint genhint" id="care-hint"></p>
     </div>
   </section>
 
@@ -294,7 +316,7 @@ if(!F.m||!F.m.p)F.m=blankM();
 if(!F.t||!F.t.p)F.t=blankM();
 if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
 delete F.r;delete F.mode;delete F.other;delete F.areas;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();}
 const LVS=[["own","On own"],["help","With help"]];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function joinList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
@@ -331,6 +353,67 @@ const GEN={
   future:["ask for things that will happen later","show a simple picture plan of the day"],
   general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
 };
+// ===== Note by Care Team & Memorable Moment =====
+const CARE_STR=[["enth","Enthusiasm","enthusiasm"],["cur","Curiosity","curiosity"],["energy","Energy","energy"],["pos","Positive spirit","a positive spirit"],["warm","Warmth","warmth"],["humour","Humour","a great sense of humour"],["pers","Persistence","persistence"],["coop","Cooperation","a cooperative attitude"],["eager","Eagerness to learn","an eagerness to learn"],["calm","Calmness","calmness"],["kind","Kindness","kindness"],["creative","Creativity","creativity"]];
+// [id, label, phrase without name, phrase with activity name]
+const CARE_ACT=[["social","Social play activity","a social play activity","the social play activity"],["group","Group activity","a group activity","the group activity"],["snack","Snack time","snack time","snack time"],["outdoor","Outdoor play","outdoor play","the outdoor game"],["table","Table-top activity","a table-top activity","the table-top activity"],["circle","Circle time","circle time","the circle-time activity"],["art","Art and craft","an art and craft activity","the art and craft activity"],["music","Music and movement","a music and movement activity","the music and movement activity"],["outing","Community outing","a community outing","the community outing to"],["other","Other","an activity","the activity"]];
+// [id, past-tense phrase ({he}/{his}), what it shows]
+const CARE_DID=[
+  ["partner","looked for a partner on {his} own and joined peers to continue the game",["social","indep","prob"]],
+  ["askpeer","asked a peer to play",["social","comm"]],
+  ["wait","waited patiently for {his} turn",["turn","reg"]],
+  ["share","shared toys with a peer",["social"]],
+  ["askhelp","asked for help when {he} needed it",["comm","prob"]],
+  ["follow","followed the group instructions",["instr"]],
+  ["calmchg","stayed calm when plans changed",["flex","reg"]],
+  ["trynew","tried a new activity without hesitation",["flex"]],
+  ["greet","greeted a new person on {his} own",["social","gen","indep"]],
+  ["tell","told us about {his} day in full sentences",["comm"]],
+  ["helpfr","helped a friend who was finding it hard",["social"]],
+  ["finish","completed the task on {his} own",["indep"]]
+];
+const CARE_SHOW=[["social","Social interaction","social interaction"],["indep","Independence","independence"],["comm","Communication","communication"],["turn","Turn-taking","turn-taking"],["flex","Flexibility","flexibility"],["prob","Problem solving","problem solving"],["reg","Emotional regulation","emotional regulation"],["instr","Following instructions","following instructions"],["gen","Generalisation","generalisation of skills in a natural environment"]];
+const CARE_KW=[["social",/\b(peers?|friends?|other child|children|together|joined|shared|played with)\b/i],["indep",/\b(on (his|her|their) own|by (himself|herself)|independent(ly)?|without help)\b/i],["comm",/\b(asked|said|told|called|requested|answered|talked)\b/i],["turn",/\b(waited|turns?)\b/i],["gen",/\b(new place|park|outside|different|new people|community)\b/i],["flex",/\b(change[ds]?|new activity|tried something new|moved on)\b/i],["prob",/\b(looked for|found a way|figured|solved|tried again)\b/i],["reg",/\b(calm(ed)?|managed|coped)\b/i],["instr",/\b(followed|instructions?)\b/i]];
+const CARE_END="We, at CRIA, are proud of all that {he} has achieved and look forward to working together with you in the months ahead to celebrate many more milestones together.";
+function C(){if(!F.care||typeof F.care!=="object")F.care={};const c=F.care;["str","did","sh"].forEach(k=>{if(!c[k]||typeof c[k]!=="object")c[k]={};});return c;}
+function tidyShort(t){t=(t||"").replace(/\s+/g," ").trim().replace(/[.\s]+$/,"").replace(/(^|\s)i(\s|$)/g,"$1I$2");if(/^[A-Z][a-z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}
+function careShowAuto(){const c=C(),out=new Set();CARE_DID.forEach(d=>{if(c.did[d[0]])d[2].forEach(x=>out.add(x));});const o=c.other||"";CARE_KW.forEach(([k,re])=>{if(re.test(o))out.add(k);});return out;}
+function careShows(){const c=C(),auto=careShowAuto();return CARE_SHOW.filter(s=>c.sh[s[0]]===true||(c.sh[s[0]]!==false&&auto.has(s[0])));}
+function careNote(){
+  const c=C(),n=firstName()||"The child",paras=[];let p1="";
+  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[2]);
+  if(st.length)p1+=n+" brings "+joinList(st)+" into each session.";
+  const at=CARE_ACT.find(a=>a[0]===c.act),nm=(c.actName||"").trim().replace(/^["'“‘]+|["'”’]+$/g,"");
+  const did=CARE_DID.filter(d=>c.did[d[0]]).map(d=>pro(d[1])),oth=tidyShort(c.other);if(oth)did.push(oth);
+  if(at||nm){const where=nm?(at&&at[0]==="outing"?at[3]+" "+nm:(at?at[3]:"the activity")+" “"+nm+"”"):at[2];p1+=(p1?" ":"")+"One memorable moment during this period was during "+where+".";}
+  if(did.length)p1+=(p1?" ":"")+n+" "+joinList(did)+".";
+  const sh=careShows().map(s=>s[2]);
+  if(sh.length&&did.length)p1+=" This reflects improvement in "+joinList(sh)+".";
+  if(!p1)return "";
+  paras.push(p1);paras.push(cap(pro(CARE_END)));
+  return paras.join("\n\n");
+}
+function careText(){const c=C();return typeof c.edit==="string"?c.edit.trim():careNote();}
+function renderCare(){
+  const c=C(),n=firstName()||"the child";
+  $("care-strh").textContent="What "+n+" Brings to Sessions";
+  $("care-didh").textContent="What "+n+" Did (tick 1–2)";
+  $("care-str").innerHTML=CARE_STR.map(s=>cbBtn("data-cs",s[0],!!c.str[s[0]],s[1])).join("");
+  $("care-act").innerHTML='<option value="">Choose activity type</option>'+CARE_ACT.map(a=>'<option value="'+a[0]+'"'+(c.act===a[0]?" selected":"")+'>'+a[1]+'</option>').join("");
+  if(document.activeElement!==$("care-actname"))$("care-actname").value=c.actName||"";
+  $("care-did").innerHTML=CARE_DID.map(d=>'<div class="sk'+(c.did[d[0]]?' on':'')+'"><div class="skh"><button type="button" class="tick" data-cd="'+d[0]+'" aria-pressed="'+!!c.did[d[0]]+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(cap(pro(d[1])))+'</span></button></div></div>').join("");
+  if(document.activeElement!==$("care-other"))$("care-other").value=c.other||"";
+  renderCareShow();renderCarePrev();
+}
+function renderCareShow(){const on=new Set(careShows().map(s=>s[0]));$("care-show").innerHTML=CARE_SHOW.map(s=>cbBtn("data-csh",s[0],on.has(s[0]),s[1])).join("");}
+function renderCarePrev(){
+  const c=C(),t=careNote(),ed=typeof c.edit==="string",ta=$("care-ta");if(!ta)return;
+  $("care-prev").hidden=!t&&!ed;
+  if(document.activeElement!==ta)ta.value=ed?c.edit:t;
+  $("care-reset").hidden=!ed;
+  $("care-hint").textContent=ed?"You edited this text, so choices above no longer change it. Tap \"Use suggested text\" to go back.":"Suggested text. You can edit it if needed.";
+}
+// ===== end care note =====
 // ===== Skill areas (Manding, Tacting): shared engine =====
 const TLEN=[["one","Single words","single words"],["two","2-word phrases","2-word phrases"],["three","3–4 word sentences","3–4 word sentences"],["long","Longer sentences","longer sentences"]];
 const WL=" while labelling";
@@ -592,7 +675,7 @@ document.addEventListener("click",e=>{
   const d=t.dataset;
   if(d.ar!==undefined){F.ar[d.ar]=!F.ar[d.ar];save();renderAreas();refocus('[data-ar="'+d.ar+'"]');$("status").textContent="";return;}
   if(d.day){F.days[d.day]=!F.days[d.day];save();syncSet();refocus('[data-day="'+d.day+'"]');$("status").textContent="";return;}
-  if(d.gen){F.gender=d.gen;save();syncSet();$("status").textContent="";return;}
+  if(d.gen){F.gender=d.gen;save();syncSet();renderCare();$("status").textContent="";return;}
   if(d.set){F.setting=d.set;save();syncSet();$("status").textContent="";return;}
   if(d.q){const[k,g,v]=d.q.split("|"),X=F[k];X[g]=X[g]||{};X[g][v]=!X[g][v];save();renderQ1(AR[k]);refocus('[data-q="'+d.q+'"]');$("status").textContent="";return;}
 
@@ -600,6 +683,10 @@ document.addEventListener("click",e=>{
   if(d.ps){const[k,id,lk,sb]=d.ps.split("|"),A=AR[k],L=P(A,id)[lk];L.sub=L.sub||{};L.sub[sb]=!L.sub[sb];clearErr(sid(A,id));save();renderProg(A);refocus('[data-ps="'+d.ps+'"]');return;}
   if(d.lt){const[k,kind,key,lk]=d.lt.split("|"),A=AR[k],L=kind==="p"?P(A,key)[lk]:O(A,+key)[lk];L.on=!L.on;clearErr(sid(A,kind==="p"?key:"o"+key));save();renderProg(A);refocus('[data-lt="'+d.lt+'"]');return;}
   if(d.ag){const[k,key]=d.ag.split("|"),X=F[k];X.off[key]=!X.off[key];save();renderGoals(AR[k]);refocus('[data-ag="'+d.ag+'"]');return;}
+  if(d.cs){const c=C();c.str[d.cs]=!c.str[d.cs];save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
+  if(d.cd){const c=C();c.did[d.cd]=!c.did[d.cd];save();renderCare();refocus('[data-cd="'+d.cd+'"]');return;}
+  if(d.csh){const c=C(),on=careShows().some(x=>x[0]===d.csh);c.sh[d.csh]=!on;save();renderCareShow();renderCarePrev();refocus('[data-csh="'+d.csh+'"]');return;}
+  if(t.id==="care-reset"){delete C().edit;save();$("care-ta").value=careNote();renderCarePrev();return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
   if(d.addgoal){const A=AR[d.addgoal],X=D(A);if(X.goals.length<8){X.goals.push("");save();renderGoals(A);refocus('[data-g="'+A.k+'|'+(X.goals.length-1)+'"]');}return;}
@@ -607,7 +694,11 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
-  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);return;}
+  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();return;}
+  if(t.id==="care-act"){C().act=t.value;save();return;}
+  if(t.id==="care-actname"){C().actName=t.value;save();return;}
+  if(t.id==="care-other"){C().other=t.value;save();renderCareShow();renderCarePrev();return;}
+  if(t.id==="care-ta"){C().edit=t.value;save();return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
   if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
@@ -630,7 +721,7 @@ let armed=false;
 function disarm(){if(armed){armed=false;$("clearAll").textContent="Clear form";$("clearAll").classList.remove("warn");}}
 $("clearAll").addEventListener("click",()=>{
   if(!armed){armed=true;$("clearAll").textContent="Tap again to clear";$("clearAll").classList.add("warn");return;}
-  disarm();F=blank();save();syncFields();renderAllAreas();$("status").textContent="";window.scrollTo({top:0});
+  disarm();F=blank();save();syncFields();renderAllAreas();renderCare();$("status").textContent="";window.scrollTo({top:0});
 });
 
 function done(ok,m){const s=$("status");s.textContent=m;s.className="status "+(ok?"ok":"bad");}
@@ -725,6 +816,8 @@ function buildDocx(){
   kids.push(new Paragraph({spacing:{before:80,after:240},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:1}},children:[]}));
   kids.push(p(run("Progress Report",{bold:true,size:36}),{spacing:{after:200}}));
   kids.push(details);
+  const ct=careText();
+  if(ct){kids.push(h("Note by Care Team & Memorable Moment"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
   kids.push(h("Primary Objectives for this Reporting Period"));
   kids.push(p(run(objSentence())));
   chosenAreas().forEach(a=>kids.push(bullet(a)));
@@ -759,6 +852,6 @@ function buildDocx(){
 document.querySelector(".jump").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b){const el=$(b.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}});
 
 $("areas-root").innerHTML=AL.map(areaHTML).join("");
-syncFields();renderAllAreas();
+syncFields();renderAllAreas();renderCare();
 </script>
 </body></html>
