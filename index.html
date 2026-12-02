@@ -169,6 +169,14 @@ section,.sec{scroll-margin-top:64px}
 .areas2 .tick{min-height:34px;font-size:12.5px;line-height:1.3;gap:8px}
 .areas2 .cb{width:20px;height:20px;font-size:12px}
 @media (max-width:520px){.areas2{grid-template-columns:1fr}}
+/* Consistent text styles across all sections */
+.card h2{color:var(--blue)}
+.gd .toplab,.toplab{font-size:12px!important;font-weight:500;color:var(--ink)!important}
+.sublab{font-size:11px;color:var(--muted)}
+.areas2 .tick{font-size:13px}
+#objText,.genintro{font-size:14px}
+.card>.gl+.hint{margin-top:-12px}
+.card>.hint+.count{margin-top:-6px}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
 </style>
@@ -189,10 +197,10 @@ section,.sec{scroll-margin-top:64px}
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
     <div class="gd">
-      <div class="nameage"><label class="na-name">Child name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab">Gender</span><div class="seg2" role="group" aria-label="Gender">
+      <div class="nameage"><label class="na-name toplab">Child Name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab toplab">Gender</span><div class="seg2" role="group" aria-label="Gender">
         <button type="button" class="opt" data-gen="Boy" aria-pressed="false">Boy</button>
         <button type="button" class="opt" data-gen="Girl" aria-pressed="false">Girl</button>
-      </div></div><label class="na-age">Age (years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
+      </div></div><label class="na-age toplab">Age (Years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
       <div><p class="gl">Reporting Period</p><div class="per"><label>Start<select id="f-ps"></select></label><label>End<select id="f-pe"></select></label></div></div>
       <div><p class="gl">Therapy Start Date</p><div class="per"><label>Month<select id="f-sm"></select></label><label>Year<select id="f-sy"></select></label></div></div>
       <div><p class="gl">Therapists</p><div class="th3">
@@ -200,14 +208,14 @@ section,.sec{scroll-margin-top:64px}
         <label>Therapist 2 (if any)<input id="f-t2" maxlength="40" autocomplete="off"></label>
         <label>Therapist 3 (if any)<input id="f-t3" maxlength="40" autocomplete="off"></label>
       </div></div>
-      <label>Supervisor (if any)<input id="f-sup" maxlength="40" autocomplete="off"></label>
+      <label class="toplab">Supervisor (if any)<input id="f-sup" maxlength="40" autocomplete="off"></label>
       <div><p class="gl">Therapy Setting</p><div class="seg2" role="group" aria-label="Therapy setting">
         <button type="button" class="opt" data-set="Online" aria-pressed="false">Online</button>
         <button type="button" class="opt" data-set="Onsite" aria-pressed="false">Onsite</button>
       </div></div>
       <div><p class="gl">Session Frequency</p><p class="hint" style="margin:0 0 6px;font-size:12px">Tick the days the child comes.</p>
         <div class="days" role="group" aria-label="Session days"></div>
-        <p class="hint" style="margin:10px 0 6px;font-size:12px">Hours per day</p>
+        <p class="sublab" style="margin:10px 0 6px">Hours per Day</p>
         <select id="f-hrs" aria-label="Hours per day" style="max-width:220px"><option value="0">Choose hours</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option><option value="3">3 hours</option></select></div>
     </div>
   </section>
@@ -215,7 +223,7 @@ section,.sec{scroll-margin-top:64px}
   <section class="card" id="s-obj">
     <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
     <p id="objText" style="margin:0;font-size:14px"></p>
-    <p class="gl" style="margin-top:4px">Areas worked on</p>
+    <p class="gl" style="margin-top:4px">Areas Worked On</p>
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
     <div id="areas" class="areas2"></div>
   </section>
@@ -410,7 +418,7 @@ const TGEN={
 const AR={
   m:{k:"m",sec:"s-mand",title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
-     q1groups:[["mode","Mode",MODE2,"row4"],["len","Currently requests using",LEN,""]],
+     q1groups:[["mode","Mode",MODE2,"row4"],["len","Currently Requests Using",LEN,""]],
      howHead:n=>"How "+n+" requests now",
      q1s(){const X=F.m,md=MODE2.filter(m=>(X.mode||{})[m[0]]).map(m=>m[2]),ln=LEN.filter(l=>(X.len||{})[l[0]]).map(l=>l[2]);if(!md.length&&!ln.length)return "";return (firstName()||"The child")+" currently requests"+(md.length?" using "+joinList(md):"")+(ln.length?(md.length?", mostly in ":" mostly in ")+joinList(ln):"")+".";},
      titlePrefix:id=>/^q_/.test(id)?"Question word: ":"",
@@ -418,7 +426,7 @@ const AR={
      noteEnd:"when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."},
   t:{k:"t",sec:"s-tact",title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
      q1:n=>"1. How does "+n+" currently label things?",
-     q1groups:[["len","Currently labels using",TLEN,"row4"]],
+     q1groups:[["len","Currently Labels Using",TLEN,"row4"]],
      howHead:n=>"How "+n+" labels now",
      q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?(firstName()||"The child")+" currently labels mostly in "+joinList(ln)+".":"";},
      titlePrefix:()=>"",
@@ -437,10 +445,10 @@ function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=
 
 function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress</h2><p class="hint">Tick each skill area worked upon during this reporting period and write examples of targets mastered.</p><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+  '<section class="card"><h2>2. Skill Status/Progress</h2><p class="hint">Tick each skill area worked upon during this reporting period and write examples of targets mastered.</p><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
   '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills marked <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
   '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>On own</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
-  '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What parents will read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
+  '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
   '<p class="genintro">To practice mastered skills at home, you can:</p><textarea class="genta" id="'+k+'-genta" data-genta="'+k+'" rows="9" maxlength="1500" aria-label="Note to parents"></textarea><p class="hint genhint" id="'+k+'-genhint"></p></div></section>';}
 
 function renderQ1(A){
@@ -488,7 +496,7 @@ function genNote(A){
 const GI="To practice mastered skills at home, you can:";
 function renderNote(A){
   const k=A.k,gx=$(k+"-genx");if(!gx)return;const X=D(A),ids=genSkills(A),off=X.gx||{};
-  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
+  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home Examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
   const t=genNote(A),ed=typeof X.genEdit==="string",ta=$(k+"-genta");
   if(ed&&X.genEdit.indexOf(GI)===0)X.genEdit=X.genEdit.slice(GI.length).replace(/^\s+/,"");
   $(k+"-genprev").hidden=!t&&!ed;
