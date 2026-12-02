@@ -187,6 +187,9 @@ section,.sec{scroll-margin-top:64px}
 .sublab{font-size:11px;color:var(--muted)}
 label.sublab{display:flex;flex-direction:column;gap:4px}
 .genta.plain{background:var(--field)}
+.str2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.str2 .opt{justify-content:flex-start}
+@media (max-width:560px){.str2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .areas2 .tick{font-size:13px}
 #objText,.genintro{font-size:14px}
 .card>.gl+.hint{margin-top:-12px}
@@ -241,7 +244,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <h2 class="blue-h">Note by Care Team</h2>
     <p class="gl">What the Child Brings to Sessions:</p>
     <p class="hint">Tick 2–4.</p>
-    <div class="chips" id="care-str"></div>
+    <div class="chips str2" id="care-str"></div>
     <p class="err" id="care-strmsg" hidden></p>
     <p class="gl" style="margin-top:6px">A Notable Moment</p>
     <p class="hint">Write it in your own words, in short simple sentences. Capitals, spacing and full stops are fixed for you below. Misspelt words are underlined in red.</p>
@@ -370,7 +373,7 @@ const GEN={
   general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
 };
 // ===== Note by Care Team =====
-const CARE_STR=[["enth","Enthusiasm","enthusiasm"],["cur","Curiosity","curiosity"],["energy","Energy","energy"],["pos","Positive spirit","a positive spirit"],["warm","Warmth","warmth"],["humour","Humour","a great sense of humour"],["pers","Persistence","persistence"],["coop","Cooperation","a cooperative attitude"],["eager","Eagerness to learn","an eagerness to learn"],["calm","Calmness","calmness"],["kind","Kindness","kindness"],["creative","Creativity","creativity"]];
+const CARE_STR=[["happy","Happy"],["cheerful","Cheerful"],["curious","Curious"],["energetic","Energetic"],["friendly","Friendly"],["playful","Playful"],["kind","Kind"],["calm","Calm"],["helpful","Helpful"],["creative","Creative"]];
 const CARE_END="We, at CRIA, are proud and look forward to working together with you in the months ahead to celebrate many more milestones together.";
 function C(){if(!F.care||typeof F.care!=="object")F.care={};const c=F.care;if(!c.str||typeof c.str!=="object")c.str={};return c;}
 function careStrCount(){const c=C();return CARE_STR.filter(x=>c.str[x[0]]).length;}
@@ -389,10 +392,10 @@ function tidyText(t){
 }
 function careNote(){
   const c=C(),n=firstName()||"The child";
-  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[2]);
+  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[1].toLowerCase());
   const mo=tidyText(c.moment);
   let p1="";
-  if(st.length)p1=n+" brings "+joinList(st)+" into each session.";
+  if(st.length)p1=n+" is "+joinList(st)+" in every session.";
   if(mo)p1+=(p1?" ":"")+"A notable moment from this period: "+mo;
   if(!p1)return "";
   return p1;
