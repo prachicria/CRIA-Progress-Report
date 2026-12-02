@@ -226,10 +226,10 @@ section,.sec{scroll-margin-top:64px}
   </section>
 
   <section class="card" id="s-goals">
-    <h2>3. Future goals (next 6 months)</h2>
+    <h2>3. Future Goals</h2>
     <p class="hint">Skills marked <b>With help</b> are added here by themselves. Untick any you don't want.</p>
     <div id="autog"></div>
-    <p class="gl" style="margin-top:4px">Add goals</p>
+    <p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p>
     <div id="goals" style="display:flex;flex-direction:column;gap:8px"></div>
     <button type="button" class="newbtn" id="addGoal" style="align-self:flex-start">+ Add another goal</button>
   </section>
@@ -345,7 +345,7 @@ function autoGoals(){
 function renderGoals(){
   const ag=autoGoals();
   $("autog").innerHTML=ag.length?ag.map(g=>'<div class="sk'+(F.m.off[g.key]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-ag="'+g.key+'" aria-pressed="'+!F.m.off[g.key]+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(g.text)+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. They appear when a skill is marked With help.</p>';
-  $("goals").innerHTML=F.m.goals.map((g,i)=>'<div class="gnum"><span>'+(i+1)+'.</span><input maxlength="120" data-g="'+i+'" value="'+esc(g)+'" placeholder="Type a goal" aria-label="Goal '+(i+1)+'"></div>').join("");
+  $("goals").innerHTML=F.m.goals.map((g,i)=>'<div class="gnum"><input maxlength="120" data-g="'+i+'" value="'+esc(g)+'" placeholder="Type a goal" aria-label="Goal '+(i+1)+'"></div>').join("");
   $("addGoal").hidden=F.m.goals.length>=8;
 }
 function syncSet(){document.querySelector(".days").innerHTML=DAYS.map(d=>'<button type="button" class="opt" data-day="'+d[0]+'" aria-pressed="'+!!F.days[d[0]]+'" aria-label="'+d[1]+'">'+d[0]+'</button>').join("");$("f-hrs").value=String(F.hrs||0);document.querySelectorAll("[data-gen]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gen===F.gender));document.querySelectorAll("[data-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===F.setting));}
