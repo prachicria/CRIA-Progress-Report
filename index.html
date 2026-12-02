@@ -509,6 +509,40 @@ function progressItems(){
     if(o.own.on)own.push(nm+exTxt(o.own.ex));if(o.help.on)help.push(nm+exTxt(o.help.ex));});
   return {own,help};
 }
+const P_=id=>P(id);
+// Combine ticked skills into 1-2 sentences per level (On own / With help)
+function levelSentences(lk){
+  const n=firstName()||"The child",P=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;
+  const req=[],ask=[],use=[],solo=[],ex={req:[],ask:[],use:[],solo:[]},oth=[],othEx=[];
+  PROG.forEach(p=>{const id=p[0],r=F.m.p[id];if(!r||!r.on)return;P_(id);const L=r[lk];
+    if(!L.on||(PK[id].subs&&!Object.values(L.sub||{}).some(Boolean)))return;
+    const ph=phraseOf(id,L),e=(L.ex||"").trim().replace(/[.\s]+$/,"");let m,g;
+    if(/,|^makes /.test(ph)){solo.push(ph);g="solo";}
+    else if(m=ph.match(/^requests (.*)$/)){req.push(m[1]);g="req";}
+    else if(m=ph.match(/^asks (.*) questions$/)){ask.push(m[1]);g="ask";}
+    else if(m=ph.match(/^uses (.*) while requesting$/)){use.push(m[1]);g="use";}
+    else {solo.push(ph);g="solo";}
+    if(e)ex[g].push(e);});
+  F.m.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(i);if(o[lk].on){const nm=o.name.trim();oth.push(/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm);const e=(o[lk].ex||"").trim().replace(/[.\s]+$/,"");if(e)othEx.push(e);}});
+  const qt=x=>/^["\u201c\u2018']/.test(x)?x:"\""+x+"\"",eg=a=>a.length?" (e.g. "+a.slice(0,3).map(qt).join(", ")+")":"";
+  const cl=[];
+  if(req.length)cl.push({t:"requests "+joinList(req),e:ex.req});
+  if(ask.length)cl.push({t:"asks "+joinList(ask)+" questions",e:ex.ask});
+  if(use.length)cl.push({t:"uses "+joinList(use)+" while requesting",e:ex.use});
+  solo.forEach((t,i)=>cl.push({t,e:i===0?ex.solo:[]}));
+  const out=[];
+  if(lk==="own"){
+    if(cl.length){out.push(n+" now independently "+cl[0].t+eg(cl[0].e)+".");
+      const rest=cl.slice(1);if(rest.length){const e=rest.flatMap(c=>c.e);out.push(P+" "+joinList(rest.map(c=>c.t))+eg(e)+".");}}
+    if(oth.length)out.push((cl.length?P+" is also":n+" is")+" independent with "+joinList(oth)+eg(othEx)+".");
+  }else{
+    const who=levelSentences.ownUsed&&F.gender?P.toLowerCase():n;
+    if(cl.length)out.push("With support, "+who+" "+joinList(cl.map(c=>c.t))+eg(cl.flatMap(c=>c.e))+".");
+    if(oth.length)out.push((cl.length?P+" also needs":n+" needs")+" support with "+joinList(oth)+eg(othEx)+".");
+  }
+  return out.join(" ");
+}
+function statusText(){levelSentences.ownUsed=false;const own=levelSentences("own");levelSentences.ownUsed=!!own;const help=levelSentences("help");return {own,help};}
 function allGoals(){return autoGoals().filter(g=>!F.m.off[g.key]).map(g=>g.text).concat(F.m.goals.map(g=>(g||"").trim()).filter(Boolean));}
 function requestSentence(){
   const md=MODE2.filter(m=>F.m.mode[m[0]]).map(m=>m[2]);const ln=LEN.filter(l=>F.m.len[l[0]]).map(l=>l[2]);
@@ -605,8 +639,9 @@ function buildDocx(){
   kids.push(p(run(requestSentence())));
   const pr=progressItems();
   kids.push(h("Skill Status/Progress",22));
-  if(pr.own.length){kids.push(p(run(" On own ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),{spacing:{before:60,after:60}}));pr.own.forEach(t=>kids.push(bullet(t)));}
-  if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
+  const st=statusText();
+  if(st.own)kids.push(p([run(" On own ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+st.own)],{spacing:{before:60,after:100}}));
+  if(st.help)kids.push(p([run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+st.help)],{spacing:{before:60,after:100}}));
   const gl=allGoals();
   if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(num(t)));}
   const GI="To practice mastered skills at home, you can:",gn=(typeof F.m.genEdit==="string"?F.m.genEdit:genNote()).replace(GI,"").trim();
