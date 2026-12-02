@@ -250,13 +250,23 @@ const PROG=[
   ["permission","Requesting permission","\"Can I take this?\"",null,()=>"requests permission"],
   ["info","Requesting information","\"Where is my bag?\"",null,()=>"requests information"],
   ["yesno","Yes / no while requesting","says yes or no when offered",null,()=>"uses yes/no while requesting"],
-  ["qw","Question words","\"Where is my ball?\"",[["what","what","what"],["where","where","where"],["when","when","when"],["who","who","who"],["which","which","which"],["how","how","how"],["why","why","why"],["aux","do / can / does / will","do/can/does/will"]],w=>"asks "+w+" questions"],
-  ["desc","Describing words","\"red ball under table\"",[["adj","adjectives","adjectives"],["prep","prepositions","prepositions"],["pron","pronouns","pronouns"],["adv","adverbs","adverbs"]],w=>"uses "+w+" while requesting"],
+  ["q_what","\"What\"","\"What is in the box?\"",null,()=>"asks \"what\" questions"],
+  ["q_where","\"Where\"","\"Where is the ball?\"",null,()=>"asks \"where\" questions"],
+  ["q_when","\"When\"","\"When is snack time?\"",null,()=>"asks \"when\" questions"],
+  ["q_who","\"Who\"","\"Who has the car?\"",null,()=>"asks \"who\" questions"],
+  ["q_which","\"Which\"","\"Which clay should I take?\"",null,()=>"asks \"which\" questions"],
+  ["q_how","\"How\"","\"How do I open it?\"",null,()=>"asks \"how\" questions"],
+  ["q_why","\"Why\"","\"Why is it broken?\"",null,()=>"asks \"why\" questions"],
+  ["q_aux","Do / can / does / will","\"Can I play?\" \"Will you help?\"",null,()=>"asks \"do/can/does/will\" questions"],
+  ["g_adj","Requesting using adjectives","describing words: big ball, red car",null,()=>"uses adjectives while requesting"],
+  ["g_prep","Requesting using prepositions","position words: in, on, under",null,()=>"uses prepositions while requesting"],
+  ["g_pron","Requesting using pronouns","I, me, my, you",null,()=>"uses pronouns while requesting"],
+  ["g_adv","Requesting using adverbs","how words: softly, slowly, loudly",null,()=>"uses adverbs while requesting"],
   ["spont","Requesting spontaneously","asks without being prompted",null,()=>"requests spontaneously, without prompts"],
   ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
-const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention","missing","permission","info","yesno"]],["Using question words while requesting",["qw"]],["Using grammar while requesting",["desc"]],["Using it everywhere",["spont","future","general"]]];
+const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention","missing","permission","info","yesno"]],["Using question words while requesting",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Using grammar while requesting",["g_adj","g_prep","g_pron","g_adv"]],["Using it everywhere",["spont","future","general"]]];
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Comprehension (Receptive Language)"],["exp","Communication (Expressive Language - Requesting, Labelling, Conversation etc.)"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play & Leisure Skills (Social, Object etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
