@@ -239,19 +239,24 @@ const MODE2=[["vocal","Vocals","vocals"],["sign","Signs/ Gestures","signs/gestur
 const LEN=[["one","One word","single words"],["short","Short phrases (2–3 words)","short phrases (2–3 words)"],["sent","Sentences (4+ words)","sentences (4+ words)"]];
 // [id, label, hint, subs [id,label,phraseWord], phrase builder]
 const PROG=[
+  ["calm","Calm body, no grabbing","waits and asks, does not grab",null,()=>"requests calmly, without grabbing"],
+  ["eye","Eye contact while requesting","looks at you when asking",null,()=>"makes eye contact while requesting"],
   ["items","Requesting items/activities","juice, ball, swing",null,()=>"requests items and activities"],
   ["actions","Requesting actions","push, open, tickle",null,()=>"requests actions"],
+  ["more","Requesting more","\"more juice\"",null,()=>"requests \"more\""],
   ["hbs","Requesting help / break / stop","\"help me\", \"break please\"",[["help","help","help"],["break","break","a break"],["stop","stop","to stop"]],w=>"requests "+w],
   ["attention","Requesting attention","\"look\", \"ma'am\"",null,()=>"requests attention"],
   ["missing","Requesting missing items","asks for the missing piece",null,()=>"requests missing items"],
   ["permission","Requesting permission","\"Can I take this?\"",null,()=>"requests permission"],
+  ["info","Requesting information","\"Where is my bag?\"",null,()=>"requests information"],
   ["yesno","Yes / no while requesting","says yes or no when offered",null,()=>"uses yes/no while requesting"],
-  ["qw","Question words","\"Where is my ball?\"",[["what","what","what"],["where","where","where"],["when","when","when"],["who","who","who"],["which","which","which"],["how","how","how"],["why","why","why"]],w=>"asks "+w+" questions"],
+  ["qw","Question words","\"Where is my ball?\"",[["what","what","what"],["where","where","where"],["when","when","when"],["who","who","who"],["which","which","which"],["how","how","how"],["why","why","why"],["aux","do / can / does / will","do/can/does/will"]],w=>"asks "+w+" questions"],
   ["desc","Describing words","\"red ball under table\"",[["adj","adjectives","adjectives"],["prep","prepositions","prepositions"],["pron","pronouns","pronouns"],["adv","adverbs","adverbs"]],w=>"uses "+w+" while requesting"],
   ["spont","Requesting spontaneously","asks without being prompted",null,()=>"requests spontaneously, without prompts"],
+  ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
-const PGROUPS=[["Basics",["items","actions","hbs","attention","missing","permission","yesno"]],["Using question words while requesting",["qw"]],["Using grammar while requesting",["desc"]],["Using it everywhere",["spont","general"]]];
+const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention","missing","permission","info","yesno"]],["Using question words while requesting",["qw"]],["Using grammar while requesting",["desc"]],["Using it everywhere",["spont","future","general"]]];
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Comprehension (Receptive Language)"],["exp","Communication (Expressive Language - Requesting, Labelling, Conversation etc.)"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play & Leisure Skills (Social, Object etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
@@ -311,7 +316,7 @@ function renderProg(){
   renderGoals();
 }
 function phraseOf(id,L){const s=PK[id];if(s.subs){const w=s.subs.filter(x=>L&&L.sub&&L.sub[x[0]]).map(x=>x[2]);return s.ph(joinList(w));}return s.ph();}
-function goalOf(phrase){let g=phrase.replace(/^requests /,"request ").replace(/^asks /,"ask ").replace(/^uses /,"use ");if(/without prompts$/.test(g))return cap(g)+" more often";return cap(g)+" on own";}
+function goalOf(phrase){if(/without grabbing|eye contact/.test(phrase))return cap(phrase.replace(/^requests /,"request ").replace(/^makes /,"make "))+(/grabbing$/.test(phrase)?",":"")+" more consistently";let g=phrase.replace(/^requests /,"request ").replace(/^asks /,"ask ").replace(/^uses /,"use ");if(/without prompts$/.test(g))return cap(g)+" more often";return cap(g)+" on own";}
 function autoGoals(){
   const out=[];
   PROG.forEach(p=>{const r=F.m.p[p[0]];if(r&&r.on){P(p[0]);if(r.help.on&&(!PK[p[0]].subs||Object.values(r.help.sub||{}).some(Boolean)))out.push({key:p[0],text:goalOf(phraseOf(p[0],r.help))});}});
