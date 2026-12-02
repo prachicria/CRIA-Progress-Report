@@ -196,6 +196,27 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 #objText,.genintro{font-size:14px}
 .card>.gl+.hint,.subsec>.gl+.hint{margin-top:-12px}
 .card>.hint+.count{margin-top:-6px}
+/* Skill Status: compact rows + status-coloured chips */
+.prow{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.prow.bad{border-color:var(--err)}
+.prh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prn{flex:1;min-width:150px;font-weight:600;font-size:13px}
+.prn-in{flex:1;min-width:150px}
+.prh .seg{display:flex;gap:6px;margin-left:auto}
+.prh .lvt{min-height:34px;padding:4px 10px;font-size:12.5px}
+.lvline{display:flex;align-items:flex-start;gap:8px}
+.lvlab{flex:none;width:76px;font-size:11px;color:var(--muted);padding-top:10px}
+.lvline.own .lvlab{color:var(--l3t)}.lvline.help .lvlab{color:var(--l1t)}
+.lvfld{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.prow .err{margin:0}
+.pchips .opt.sown{border-color:#639922;background:var(--l3);color:var(--l3t)}.pchips .opt.sown .cb{background:var(--l3t);border-color:var(--l3t);color:#fff}
+.pchips .opt.shelp{border-color:#BA7517;background:var(--l1);color:var(--l1t)}.pchips .opt.shelp .cb{background:var(--l1t);border-color:var(--l1t);color:#fff}
+.pchips .opt.both{border-color:#639922;background:linear-gradient(90deg,var(--l3) 50%,var(--l1) 50%);color:var(--l3t)}.pchips .opt.both .cb{background:var(--l3t);border-color:var(--l3t);color:#fff}
+.pchips .opt.todo{position:relative}.pchips .opt.todo:after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--err)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:-6px}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--line)}
+.lg.sown{background:var(--l3);border-color:#639922}.lg.shelp{background:var(--l1);border-color:#BA7517}.lg.both{background:linear-gradient(90deg,var(--l3) 50%,var(--l1) 50%);border-color:#639922}.lg.todo{background:var(--blue-soft);border-color:var(--blue);position:relative}
+@media (max-width:520px){.prh .seg{margin-left:0;width:100%}.prh .seg .lvt{flex:1;justify-content:center}.lvlab{width:64px}}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
 </style>
@@ -533,7 +554,7 @@ function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=
 
 function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><p class="hint">Tick each skill area worked upon during this reporting period and write examples of targets mastered.</p><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><p class="hint">Tick each skill worked on this period, then choose <b>On own</b>, <b>With help</b> or both. Under <b>Mastered</b>, write the targets mastered or how many (e.g. cup, spoon / more than 20).</p><div class="legend"><span><b class="lg sown"></b>On own</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div><p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
   '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills marked <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
   '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>On own</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
   '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
@@ -544,23 +565,28 @@ function renderQ1(A){
   const X=D(A);
   $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div><p class="gl">'+esc(lab)+'</p><div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
 }
-function lvBlock(A,kind,key,L,s,label,hint){
-  const on=!!L.on,lvk=label==="On own"?"own":"help",ref=A.k+"|"+kind+"|"+key+"|"+lvk;
-  return '<div class="lvblk'+(on?' on '+lvk:'')+'"><button type="button" class="opt lvt '+lvk+'" data-lt="'+ref+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>'+
-    (on?'<div class="lvin">'+((s&&s.subs)?'<div class="chips">'+s.subs.map(x=>cbBtn("data-ps",A.k+"|"+key+"|"+lvk+"|"+x[0],!!(L.sub&&L.sub[x[0]]),x[1])).join("")+'</div>':'')+
-      '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"Targets mastered or how many, e.g. "+esc(hint?hint.replace(/^[^:]*: /,""):"cup, spoon")+" / more than 20":"Still working on (optional), e.g. "+esc(hint?hint.replace(/^[^:]*: /,""):"cup, spoon"))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div>':'')+'</div>';
+function lvBtn(A,kind,key,L,lvk,label){const on=!!L.on;return '<button type="button" class="opt lvt '+lvk+'" data-lt="'+A.k+"|"+kind+"|"+key+"|"+lvk+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>';}
+function lvLine(A,kind,key,L,s,lvk,hint){
+  if(!L.on)return "";const ref=A.k+"|"+kind+"|"+key+"|"+lvk,eg=hint?hint.replace(/^[^:]*: /,""):"cup, spoon";
+  return '<div class="lvline '+lvk+'"><span class="lvlab">'+(lvk==="own"?"Mastered":"Working on")+'</span><div class="lvfld">'+
+    ((s&&s.subs)?'<div class="chips">'+s.subs.map(x=>cbBtn("data-ps",A.k+"|"+key+"|"+lvk+"|"+x[0],!!(L.sub&&L.sub[x[0]]),x[1])).join("")+'</div>':'')+
+    '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"e.g. "+esc(eg)+" / more than 20":"(optional) e.g. "+esc(eg))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div></div>';
 }
-function prow(A,id){
-  const s=A.PK[id],r=P(A,id);
-  return '<div class="sk on" id="sk-'+sid(A,id)+'"><div class="skh"><span class="skt">'+esc(A.titlePrefix(id)+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. For On own, write the targets mastered or how many (e.g. cup, spoon / more than 20).</p>'+LVS.map(([k,l])=>lvBlock(A,"p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+sid(A,id)+'" hidden></div></div></div>';
+function lvRow(A,kind,key,r,s,title,hint,eid){
+  return '<div class="prow" id="sk-'+eid+'"><div class="prh">'+title+'<span class="seg">'+lvBtn(A,kind,key,r.own,"own","On own")+lvBtn(A,kind,key,r.help,"help","With help")+'</span></div>'+
+    lvLine(A,kind,key,r.own,s,"own",hint)+lvLine(A,kind,key,r.help,s,"help",hint)+'<div class="err" id="e-'+eid+'" hidden></div></div>';
 }
+function prow(A,id){const s=A.PK[id],r=P(A,id);return lvRow(A,"p",id,r,s,'<span class="prn">'+esc(A.titlePrefix(id)+s.label)+'</span>',s.hint,sid(A,id));}
+function chipState(A,id){const r=D(A).p[id];if(!r||!r.on)return "";P(A,id);if(skillIssue(A,id))return "todo";return r.own.on&&r.help.on?"both":r.own.on?"sown":"shelp";}
+function skillChip(A,id){const r=D(A).p[id],on=!!(r&&r.on);return '<button type="button" class="opt '+chipState(A,id)+'" data-on="'+A.k+"|"+id+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+esc(A.chip[id]||A.PK[id].label)+'</button>';}
+function refreshChip(A,id){const b=document.querySelector('[data-on="'+A.k+"|"+id+'"]');if(b)b.className="opt "+chipState(A,id);}
 function renderProg(A){
   const X=D(A),k=A.k;
   $(k+"-plist").innerHTML=A.groups.map(g=>{const on=g[1].filter(id=>X.p[id]&&X.p[id].on);
-    return '<div class="grp"><h3>'+esc(g[0])+'</h3><div class="chips pchips">'+g[1].map(id=>cbBtn("data-on",k+"|"+id,on.includes(id),A.chip[id]||A.PK[id].label)).join("")+'</div>'+(on.length?'<div class="pboxes">'+on.map(id=>prow(A,id)).join("")+'</div>':'')+'</div>';}).join("");
-  $(k+"-poth").innerHTML=X.oth.map((o,i)=>'<div class="oth" id="sk-'+sid(A,"o"+i)+'"><input maxlength="60" data-on2="'+k+'|'+i+'" value="'+esc(o.name)+'" placeholder="Skill name" aria-label="Other skill '+(i+1)+'">'+
-    (has((o.name||"").trim())?(O(A,i),LVS.map(([lk,l])=>lvBlock(A,"o",i,o[lk],null,l,"")).join("")):'')+
-    '<div class="err" id="e-'+sid(A,"o"+i)+'" hidden></div></div>').join("");
+    return '<div class="grp"><h3>'+esc(g[0])+(on.length?' · '+on.length+' ticked':'')+'</h3><div class="chips pchips">'+g[1].map(id=>skillChip(A,id)).join("")+'</div>'+(on.length?'<div class="pboxes">'+on.map(id=>prow(A,id)).join("")+'</div>':'')+'</div>';}).join("");
+  $(k+"-poth").innerHTML=X.oth.map((o,i)=>{const named=has((o.name||"").trim()),nm='<input class="prn-in" maxlength="60" data-on2="'+k+'|'+i+'" value="'+esc(o.name)+'" placeholder="Skill name" aria-label="Other skill '+(i+1)+'">';
+    if(!named)return '<div class="prow" id="sk-'+sid(A,"o"+i)+'"><div class="prh">'+nm+'</div><div class="err" id="e-'+sid(A,"o"+i)+'" hidden></div></div>';
+    O(A,i);return lvRow(A,"o",i,o,null,nm,"",sid(A,"o"+i));}).join("");
   const n=skillCount(A);
   $(k+"-cnt").textContent=n?n+" skill"+(n>1?"s":"")+" ticked":"";
   renderGoals(A);
@@ -606,19 +632,20 @@ function renderGoals(A){
 }
 function renderArea(A){renderQ1(A);renderProg(A);renderNote(A);}
 function renderAllAreas(){AL.forEach(renderArea);}
+function skillIssue(A,id){const r=D(A).p[id];if(!r||!r.on)return "";P(A,id);const s=A.PK[id];
+  if(!r.own.on&&!r.help.on)return "Choose On own, With help or both.";
+  for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
+    if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]]))return l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";
+    if(k==="own"&&!has((L.ex||"").trim()))return "Mastered: write the targets mastered or how many.";}
+  return "";}
+function othIssue(A,i){const o=D(A).oth[i];if(!has((o.name||"").trim()))return "";O(A,i);
+  if(!o.own.on&&!o.help.on)return "Choose On own, With help or both.";
+  if(o.own.on&&!has((o.own.ex||"").trim()))return "Mastered: write the targets mastered or how many.";return "";}
 function checkArea(A){
   let first=null,missing=0;const X=D(A);
   const flag=(eid,m)=>{const e=$("e-"+eid),box=$("sk-"+eid);if(m){missing++;if(e){e.textContent=m;e.hidden=false;}if(box)box.classList.add("bad");if(!first)first=box;}else clearErr(eid);};
-  A.prog.forEach(p=>{const id=p[0],r=X.p[id];if(!r||!r.on)return;P(A,id);const s=A.PK[id];let m="";
-    if(!r.own.on&&!r.help.on)m="Tick On own or With help (or both).";
-    else for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
-      if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]])){m=l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";break;}
-      if(k==="own"&&!has((L.ex||"").trim())){m=l+": write the targets mastered or how many.";break;}}
-    flag(sid(A,id),m);});
-  X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(A,i);let m="";
-    if(!o.own.on&&!o.help.on)m="Tick On own or With help (or both).";
-    else if(o.own.on&&!has((o.own.ex||"").trim()))m="On own: write the targets mastered or how many.";
-    flag(sid(A,"o"+i),m);});
+  A.prog.forEach(p=>{const id=p[0],r=X.p[id];if(!r||!r.on)return;flag(sid(A,id),skillIssue(A,id));refreshChip(A,id);});
+  X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;flag(sid(A,"o"+i),othIssue(A,i));});
   return {first,missing};
 }
 // Combine ticked skills into 1-2 sentences per level (On own / With help)
@@ -710,7 +737,7 @@ document.addEventListener("input",e=>{
   if(t.id==="f-sup"){F.sup=t.value;save();return;}
   if(t.id==="f-t2"){F.t2=t.value;save();return;}
   if(t.id==="f-t3"){F.t3=t.value;save();return;}
-  if(d.ex!==undefined){const[k,kind,key,lk]=d.ex.split("|"),A=AR[k];(kind==="p"?P(A,key)[lk]:O(A,+key)[lk]).ex=t.value;clearErr(sid(A,kind==="p"?key:"o"+key));save();return;}
+  if(d.ex!==undefined){const[k,kind,key,lk]=d.ex.split("|"),A=AR[k];(kind==="p"?P(A,key)[lk]:O(A,+key)[lk]).ex=t.value;clearErr(sid(A,kind==="p"?key:"o"+key));save();if(kind==="p")refreshChip(A,key);return;}
   if(d.on2!==undefined){const[k,is]=d.on2.split("|"),A=AR[k],i=+is,o=D(A).oth[i],had=has((o.name||"").trim());o.name=t.value;save();
     if(had!==has(t.value.trim())){const pos=t.selectionStart;renderProg(A);const f=document.querySelector('[data-on2="'+d.on2+'"]');if(f){f.focus();try{f.setSelectionRange(pos,pos);}catch(x){}}}
     else renderGoals(A);return;}
