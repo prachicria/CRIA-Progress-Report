@@ -250,7 +250,7 @@ const PROG=[
   ["g_prep","Requesting using prepositions","position words: in, on, under",null,()=>"uses prepositions while requesting"],
   ["g_pron","Requesting using pronouns","I, me, my, you",null,()=>"uses pronouns while requesting"],
   ["g_adv","Requesting using adverbs","how words: softly, slowly, loudly",null,()=>"uses adverbs while requesting"],
-  ["spont","Requesting spontaneously","asks without being prompted",null,()=>"requests spontaneously, without prompts"],
+  ["spont","Requesting spontaneously","asks without being prompted",null,()=>"requests spontaneously, without prompts",()=>"is starting to request spontaneously, with occasional prompts"],
   ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
@@ -350,8 +350,8 @@ const TPROG=[
   ["picture","Picture comprehension (who/what)","\"Who is cooking?\"",null,()=>"answers who and what questions about pictures"],
   ["problem","Problems and solutions","tyre puncture, then change the tyre",null,()=>"labels problems and their solutions"],
   ["cause","Cause and effect","\"fell down, so crying\"",null,()=>"labels cause and effect"],
-  ["newlab","Learning new labels quickly","learns a new word after a few tries",null,()=>"learns new labels quickly, without intensive teaching"],
-  ["spont","Spontaneous labelling","labels on own, without being asked",null,()=>"labels items and actions spontaneously, without prompts"],
+  ["newlab","Learning new labels quickly","learns a new word after a few tries",null,()=>"learns new labels quickly, without intensive teaching",()=>"is starting to learn new labels with less teaching"],
+  ["spont","Spontaneous labelling","labels on own, without being asked",null,()=>"labels items and actions spontaneously, without prompts",()=>"is starting to label items and actions spontaneously, with occasional prompts"],
   ["env","Labelling in the environment","outside, in the park, on the road",null,()=>"labels things in the environment"],
   ["novel","Labelling new pictures/items","pictures not taught before",null,()=>"labels new pictures and items"],
   ["general","Labelling with new people and places","at home, school, new people",null,()=>"labels things with new people and in new places"]
@@ -417,7 +417,7 @@ const AR={
      noteEnd:"when {he} names things on {his} own, respond with interest and praise {him}. Let {him} practise with family, friends and new people too."}
 };
 const AL=[AR.m,AR.t];
-AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});});
+AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
 function sid(A,id){return A.k+"-"+id;}
 function P(A,id){const X=D(A);const r=X.p[id]||(X.p[id]={});if(!r.own)r.own={sub:{}};if(!r.help)r.help={sub:{}};if(r.lv){const L=r.lv===2?r.own:r.help;L.on=true;L.ex=L.ex||r.ex||"";L.sub=Object.assign({},r.sub||{});delete r.lv;delete r.ex;delete r.sub;}return r;}
@@ -461,7 +461,7 @@ function renderProg(A){
   renderGoals(A);
 }
 function phraseOf(A,id,L){const s=A.PK[id];if(s.subs){const w=s.subs.filter(x=>L&&L.sub&&L.sub[x[0]]).map(x=>x[2]);return s.ph(joinList(w));}return s.ph();}
-function goalOf(ph){const g=ph.replace(/^(\w+?)s /,"$1 ");if(/without grabbing|eye contact/.test(ph))return cap(g)+(/grabbing$/.test(ph)?",":"")+" more consistently";if(/without prompts$/.test(ph))return cap(g)+" more often";if(/without intensive teaching$/.test(ph))return cap(g);return cap(g)+" on own";}
+function goalOf(ph){const g=ph.replace(/^(\w+?)s /,"$1 ");if(/without grabbing|eye contact/.test(ph))return cap(g)+(/grabbing$/.test(ph)?",":"")+" more consistently";if(/without prompts$/.test(ph))return cap(g.replace(/, without prompts$/,""))+" more often, without prompts";if(/without intensive teaching$/.test(ph))return cap(g);return cap(g)+" on own";}
 function firstName(){return (F.child.trim().split(/\s+/)[0])||"";}
 function pro(t){const n=firstName()||"the child";const he=F.gender==="Boy"?"he":F.gender==="Girl"?"she":n,him=F.gender==="Boy"?"him":F.gender==="Girl"?"her":n;const his=F.gender==="Boy"?"his":F.gender==="Girl"?"her":n+"'s";return t.replace(/\{he\}/g,he).replace(/\{him\}/g,him).replace(/\{his\}/g,his);}
 function genSkills(A){const X=D(A),ord=A.groups.slice(1).concat(A.groups.slice(0,1)).flatMap(g=>g[1]);return ord.filter(id=>{const r=X.p[id];return A.gen[id]&&r&&r.on&&r.own&&r.own.on&&subsOk(A,id,r.own);});}
@@ -519,9 +519,10 @@ function checkArea(A){
 // Combine ticked skills into 1-2 sentences per level (On own / With help)
 function levelSentences(A,lk,ownUsed){
   const X=D(A),n=firstName()||"The child",PR=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;
-  const grp=[],byKey={},solo=[],soloEx=[],oth=[],othEx=[];
+  const grp=[],byKey={},solo=[],soloEx=[],oth=[],othEx=[],start=[];
   A.prog.forEach(p=>{const id=p[0],r=X.p[id];if(!r||!r.on)return;P(A,id);const L=r[lk];
     if(!L.on||!subsOk(A,id,L))return;
+    if(lk==="help"&&A.PK[id].hph){start.push(A.PK[id].hph());return;}
     const ph=phraseOf(A,id,L),e=(L.ex||"").trim().replace(/[.\s]+$/,"");
     const m=ph.match(/^(\S+) (.+?)( questions| while requesting| while labelling)?$/);
     if(!m||/,/.test(ph)||/^makes /.test(ph)){solo.push(ph);if(e)soloEx.push(e);return;}
@@ -540,6 +541,7 @@ function levelSentences(A,lk,ownUsed){
     const who=ownUsed&&F.gender?PR.toLowerCase():n;
     if(cl.length)out.push("With support, "+who+" "+joinList(cl.map(c=>c.t))+eg(cl.flatMap(c=>c.e))+".");
     if(oth.length)out.push((cl.length?PR+" also needs":n+" needs")+" support with "+joinList(oth)+eg(othEx)+".");
+    if(start.length)out.push((out.length||(ownUsed&&F.gender)?PR:n)+" "+joinList(start.map((x,i)=>i?x.replace(/^is starting to /,""):x))+".");
   }
   return out.join(" ");
 }
