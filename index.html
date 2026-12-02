@@ -146,6 +146,13 @@ section,.sec{scroll-margin-top:64px}
 .ph{font-size:11px}
 .lvt,.chips .opt{font-size:13px}
 .card input{font-size:14px}
+/* Manding progress: skill chips, with a progress box for each ticked skill */
+.pchips{margin-bottom:4px}
+.pchips .opt{min-height:36px;padding:5px 11px;border-radius:999px}
+.pboxes{margin-top:8px}
+.skt{font-weight:600;color:var(--blue);font-size:13px}
+.sk .skh{flex-wrap:wrap;gap:2px 10px}
+.grp{margin-bottom:6px}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,.gd input,.gd select{font-size:16px}}
 </style>
@@ -267,6 +274,7 @@ const PROG=[
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
 const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention","missing","permission","info","yesno"]],["Using question words while requesting",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Using grammar while requesting",["g_adj","g_prep","g_pron","g_adv"]],["Using it everywhere",["spont","future","general"]]];
+const CHIP={calm:"Calm body, no grabbing",eye:"Eye contact",items:"Items/activities",actions:"Actions",more:"More",hbs:"Help / break / stop",attention:"Attention",missing:"Missing items",permission:"Permission",info:"Information",yesno:"Yes / no",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do / can / does / will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",spont:"Spontaneously",future:"Future items/activities",general:"Peers / new people / places"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Comprehension (Receptive Language)"],["exp","Communication (Expressive Language - Requesting, Labelling, Conversation etc.)"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play & Leisure Skills (Social, Object etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
@@ -311,13 +319,12 @@ function lvBlock(kind,key,L,s,label,hint){
       '<input class="small" maxlength="80" data-ex="'+kind+'|'+key+'|'+lvk+'" value="'+esc(L.ex)+'" placeholder="Example '+(lvk==="own"?"on own":"with help")+(hint?', '+esc(egHint(hint)):'')+'" aria-label="Example '+label+'"></div>':'')+'</div>';
 }
 function prow(id){
-  const s=PK[id],r=P(id),on=!!r.on;
-  let body="";
-  if(on)body='<div class="body"><p class="hint" style="font-size:13px;margin:0">Tick one or both. Write one example for each.</p>'+LVS.map(([k,l])=>lvBlock("p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+id+'" hidden></div></div>';
-  return '<div class="sk'+(on?' on':'')+'" id="sk-'+id+'"><div class="skh"><button type="button" class="tick" data-on="'+id+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(s.label)+(on?'':'<span class="ph">'+esc(egHint(s.hint))+'</span>')+'</span></button></div>'+body+'</div>';
+  const s=PK[id],r=P(id);
+  return '<div class="sk on" id="sk-'+id+'"><div class="skh"><span class="skt">'+esc((/^q_/.test(id)?"Question word: ":"")+s.label)+'</span><span class="ph" style="display:inline">'+esc(egHint(s.hint))+'</span></div><div class="body"><p class="hint" style="margin:0">Tick one or both. Write one example for each.</p>'+LVS.map(([k,l])=>lvBlock("p",id,r[k],s,l,s.hint)).join("")+'<div class="err" id="e-'+id+'" hidden></div></div></div>';
 }
 function renderProg(){
-  $("plist").innerHTML=PGROUPS.map(g=>'<div class="grp"><h3>'+esc(g[0])+'</h3><div>'+g[1].map(prow).join("")+'</div></div>').join("");
+  $("plist").innerHTML=PGROUPS.map(g=>{const on=g[1].filter(id=>F.m.p[id]&&F.m.p[id].on);
+    return '<div class="grp"><h3>'+esc(g[0])+'</h3><div class="chips pchips">'+g[1].map(id=>cbBtn("data-on",id,on.includes(id),CHIP[id]||PK[id].label)).join("")+'</div>'+(on.length?'<div class="pboxes">'+on.map(prow).join("")+'</div>':'')+'</div>';}).join("");
   $("poth").innerHTML=F.m.oth.map((o,i)=>'<div class="oth" id="sk-o'+i+'"><input maxlength="60" data-on2="'+i+'" value="'+esc(o.name)+'" placeholder="Skill name" aria-label="Other skill '+(i+1)+'">'+
     (has((o.name||"").trim())?(O(i),LVS.map(([k,l])=>lvBlock("o",i,o[k],null,l,"")).join("")):'')+
     '<div class="err" id="e-o'+i+'" hidden></div></div>').join("");
