@@ -234,7 +234,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <textarea class="genta plain" id="care-moment" rows="5" maxlength="1200" spellcheck="true" placeholder="e.g. in ek do ek do game partner was not there. he went and found a friend by himself and played the full game"></textarea>
     <div id="care-prev" hidden>
       <div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" id="care-reset" hidden>Use suggested text</button></div>
-      <textarea class="genta" id="care-ta" rows="8" maxlength="2000" aria-label="Note by care team" spellcheck="true"></textarea>
+      <textarea class="genta" id="care-ta" rows="6" maxlength="2000" aria-label="Note by care team" spellcheck="true"></textarea>
+      <p class="genintro" id="care-end" style="margin-top:8px"></p>
       <p class="hint genhint" id="care-hint"></p>
     </div>
   </section>
@@ -375,9 +376,9 @@ function careNote(){
   if(st.length)p1=n+" brings "+joinList(st)+" into each session.";
   if(mo)p1+=(p1?" ":"")+"A memorable moment from this period: "+mo;
   if(!p1)return "";
-  return p1+"\n\n"+CARE_END;
+  return p1;
 }
-function careText(){const c=C();return typeof c.edit==="string"?c.edit.trim():careNote();}
+function careText(){const c=C(),t=(typeof c.edit==="string"?c.edit.replace(CARE_END,""):careNote()).trim();return t||typeof c.edit==="string"?t+"\n\n"+CARE_END:"";}
 function careUsed(){const c=C();return careStrCount()>0||!!(c.moment||"").trim()||typeof c.edit==="string";}
 function renderCare(){
   const c=C();
@@ -386,9 +387,12 @@ function renderCare(){
   renderCarePrev();
 }
 function renderCarePrev(){
-  const c=C(),t=careNote(),ed=typeof c.edit==="string",ta=$("care-ta");if(!ta)return;
+  const c=C(),t=careNote(),ta=$("care-ta");if(!ta)return;
+  if(typeof c.edit==="string"&&c.edit.indexOf(CARE_END)>=0)c.edit=c.edit.replace(CARE_END,"").trim();
+  const ed=typeof c.edit==="string";
   $("care-prev").hidden=!t&&!ed;
   if(document.activeElement!==ta)ta.value=ed?c.edit:t;
+  $("care-end").textContent=CARE_END;
   $("care-reset").hidden=!ed;
   $("care-hint").textContent=ed?"You edited this text, so changes above no longer update it. Tap \"Use suggested text\" to go back.":"Suggested text. You can edit it if needed.";
 }
