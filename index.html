@@ -215,8 +215,8 @@ section,.sec{scroll-margin-top:64px}
   </section>
 
   <section class="card">
-    <h2>2. Progress (this reporting period)</h2>
-    <p class="hint">Tick each skill worked on and write where the child made progress/gains or needed support.</p>
+    <h2>2. Skill Status/Progress</h2>
+    <p class="hint">Tick each skill area worked upon during this reporting period and write examples of targets mastered.</p>
     <p class="count" id="cnt"></p>
     <div id="plist"></div>
     <p class="gl" style="margin-top:4px">Other skills (if any)</p>
@@ -527,7 +527,7 @@ function buildDocx(){
   kids.push(h("How "+childName()+" requests now",22));
   kids.push(p(run(requestSentence())));
   const pr=progressItems();
-  kids.push(h("Progress (this reporting period)",22));
+  kids.push(h("Skill Status/Progress",22));
   if(pr.own.length){kids.push(p(run(" On own ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),{spacing:{before:60,after:60}}));pr.own.forEach(t=>kids.push(bullet(t)));}
   if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
   const gl=allGoals();
