@@ -155,9 +155,11 @@ section,.sec{scroll-margin-top:64px}
 .grp{margin-bottom:6px}
 .count:empty{display:none}
 #plist .grp:first-child h3{margin-top:0}
-.genp{margin:0;background:var(--purple-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+#genta{display:block;width:100%;font:inherit;font-size:14px;line-height:1.6;color:var(--ink);background:var(--purple-soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+#genta:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#genhint{margin-top:6px}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
-@media (max-width:600px){input,select,.gd input,.gd select{font-size:16px}}
+@media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -239,7 +241,11 @@ section,.sec{scroll-margin-top:64px}
     <h2>4. Note to Parents for Generalization</h2>
     <p class="hint">Written for you from the skills marked <b>On own</b> in section 2. Untick any home example that doesn't fit this child.</p>
     <div id="genx"></div>
-    <div id="genprev"></div>
+    <div id="genprev" hidden>
+      <div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What parents will read</p><button type="button" class="newbtn" id="genReset" hidden>Use suggested text</button></div>
+      <textarea id="genta" rows="7" maxlength="1500" aria-label="Note to parents"></textarea>
+      <p class="hint" id="genhint"></p>
+    </div>
   </section>
 
   <p class="hint" style="text-align:center">Both files have blank lines for each therapist and the supervisor to sign. Your answers are saved on this device until you tap <b>Clear form</b>.</p>
@@ -384,14 +390,18 @@ function genNote(){
   const ex=ids.filter(id=>!gx[id]).map(id=>pro(GEN[id][1]));
   const n=firstName()||"the child";
   let t="Encourage "+n+" to "+joinList(encT)+" during daily routines, play and community outings.";
-  if(ex.length)t+=" Provide natural opportunities to practise, for example: "+(ex.length<2?ex[0]:ex.slice(0,-1).join("; ")+"; and "+ex[ex.length-1])+".";
+  if(ex.length){const l=ex.length<2?ex[0]:ex.length===2?ex[0]+" and "+ex[1]:ex.slice(0,-1).join("; ")+"; and "+ex[ex.length-1];t+=" Provide natural opportunities to practise, for example: "+l+(/[?!]"$/.test(l)?"":".");}
   return t+" Reinforce independent communication across different people and environments.";
 }
 function renderNote(){
   const gx=$("genx");if(!gx)return;const ids=genSkills(),off=F.m.gx||{};
   gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home examples</p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc((/^q_/.test(id)?"Question word: ":"")+PK[id].label)+'</span>'+esc(cap(pro(GEN[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>On own</b>.</p>';
   const t=genNote();
-  $("genprev").innerHTML=t?'<p class="gl" style="margin:10px 0 6px">What parents will read</p><p class="genp">'+esc(t)+'</p>':'';
+  const ed=typeof F.m.genEdit==="string",ta=$("genta");
+  $("genprev").hidden=!t&&!ed;
+  if(document.activeElement!==ta)ta.value=ed?F.m.genEdit:t;
+  $("genReset").hidden=!ed;
+  $("genhint").textContent=ed?"You edited this text, so ticks above no longer change it. Tap \"Use suggested text\" to go back.":"Suggested text. You can edit it if needed.";
 }
 function autoGoals(){
   const out=[];
@@ -430,12 +440,14 @@ document.addEventListener("click",e=>{
   if(d.ps){const[id,lk,k]=d.ps.split("|");const L=P(id)[lk];L.sub=L.sub||{};L.sub[k]=!L.sub[k];clearErr(id);save();renderProg();refocus('[data-ps="'+d.ps+'"]');return;}
   if(d.lt){const[kind,key,lk]=d.lt.split("|");const L=kind==="p"?P(key)[lk]:O(+key)[lk];L.on=!L.on;clearErr(kind==="p"?key:"o"+key);save();renderProg();refocus('[data-lt="'+d.lt+'"]');return;}
   if(d.ag){F.m.off[d.ag]=!F.m.off[d.ag];save();renderGoals();refocus('[data-ag="'+d.ag+'"]');return;}
+  if(t.id==="genReset"){delete F.m.genEdit;save();$("genta").value=genNote();renderNote();return;}
   if(d.gx){F.m.gx=F.m.gx||{};F.m.gx[d.gx]=!F.m.gx[d.gx];save();refocus('[data-gx="'+d.gx+'"]');return;}
 });
 $("addGoal").addEventListener("click",()=>{if(F.m.goals.length<8){F.m.goals.push("");save();renderGoals();refocus('[data-g="'+(F.m.goals.length-1)+'"]');}});
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
   if(t.id==="f-child"){F.child=t.value;save();renderObj();renderQ1();return;}
+  if(t.id==="genta"){F.m.genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
   if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
   if(t.id==="f-sm"){F.sm=t.value;save();return;}
@@ -593,7 +605,7 @@ function buildDocx(){
   if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
   const gl=allGoals();
   if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(num(t)));}
-  const gn=genNote();
+  const gn=typeof F.m.genEdit==="string"?F.m.genEdit.trim():genNote();
   if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(gn)));}
   kids.push(h("Sign-off"));
   kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
