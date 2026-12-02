@@ -59,7 +59,10 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .th3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days .opt{min-height:44px;padding:0;font-size:13px}
-.nameage{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.nameage{display:grid;grid-template-columns:1fr 180px 90px;gap:10px;align-items:end}
+.na-gen{display:flex;flex-direction:column;gap:4px}.na-lab{font-size:11px;color:var(--muted)}
+.na-gen .seg2{gap:6px}.na-gen .opt{min-height:42px}
+@media (max-width:560px){.nameage{grid-template-columns:1fr 90px}.na-name{grid-column:1/-1}}
 .nameage label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .sec{font-size:19.5px;font-weight:600;margin:10px 0 -4px;color:var(--purple);border-top:2px solid var(--purple);padding-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -186,11 +189,10 @@ section,.sec{scroll-margin-top:64px}
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
     <div class="gd">
-      <div class="nameage"><label>Child name<input id="f-child" maxlength="40" autocomplete="off"></label><label>Age (years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
-      <div><p class="gl">Gender</p><div class="seg2" role="group" aria-label="Gender">
+      <div class="nameage"><label class="na-name">Child name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab">Gender</span><div class="seg2" role="group" aria-label="Gender">
         <button type="button" class="opt" data-gen="Boy" aria-pressed="false">Boy</button>
         <button type="button" class="opt" data-gen="Girl" aria-pressed="false">Girl</button>
-      </div></div>
+      </div></div><label class="na-age">Age (years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
       <div><p class="gl">Reporting Period</p><div class="per"><label>Start<select id="f-ps"></select></label><label>End<select id="f-pe"></select></label></div></div>
       <div><p class="gl">Therapy Start Date</p><div class="per"><label>Month<select id="f-sm"></select></label><label>Year<select id="f-sy"></select></label></div></div>
       <div><p class="gl">Therapists</p><div class="th3">
