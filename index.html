@@ -158,6 +158,7 @@ section,.sec{scroll-margin-top:64px}
 #genta{display:block;width:100%;font:inherit;font-size:14px;line-height:1.6;color:var(--ink);background:var(--purple-soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
 #genta:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #genhint{margin-top:6px}
+.genintro{margin:0 0 6px;font-size:14px;font-weight:500}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
 @media (max-width:600px){input,select,textarea,.gd input,.gd select{font-size:16px}}
 </style>
@@ -243,6 +244,7 @@ section,.sec{scroll-margin-top:64px}
     <div id="genx"></div>
     <div id="genprev" hidden>
       <div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What parents will read</p><button type="button" class="newbtn" id="genReset" hidden>Use suggested text</button></div>
+      <p class="genintro">To practice mastered skills at home, you can:</p>
       <textarea id="genta" rows="9" maxlength="1500" aria-label="Note to parents"></textarea>
       <p class="hint" id="genhint"></p>
     </div>
@@ -390,7 +392,7 @@ function genNote(){
   encT=encT.slice(0,3);
   const ex=ids.filter(id=>!gx[id]).slice(0,2).map(id=>pro(GEN[id][1]));
   const n=firstName()||"the child",B="\n\u2022 ",end=x=>/[.?!]"?$/.test(x)?x:x+".";
-  let t="To practice mastered skills at home, you can:"+B+end("Give "+n+" lots of chances to "+joinList(encT)+" during meals, play and outings");
+  let t="\u2022 "+end("Give "+n+" lots of chances to "+joinList(encT)+" during meals, play and outings");
   if(ex.length)t+=B+end("For example, "+ex.join(", or "));
   return t+B+cap(pro("when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."));
 }
@@ -400,6 +402,7 @@ function renderNote(){
   const t=genNote();
   const ed=typeof F.m.genEdit==="string",ta=$("genta");
   $("genprev").hidden=!t&&!ed;
+  if(ed&&F.m.genEdit.indexOf("To practice mastered skills at home, you can:")===0)F.m.genEdit=F.m.genEdit.slice(45).replace(/^\s+/,"");
   if(document.activeElement!==ta)ta.value=ed?F.m.genEdit:t;
   $("genReset").hidden=!ed;
   $("genhint").textContent=ed?"You edited this text, so ticks above no longer change it. Tap \"Use suggested text\" to go back.":"Suggested text. You can edit it if needed.";
@@ -606,8 +609,8 @@ function buildDocx(){
   if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
   const gl=allGoals();
   if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(num(t)));}
-  const gn=typeof F.m.genEdit==="string"?F.m.genEdit.trim():genNote();
-  if(gn){kids.push(h("Note to Parents for Generalization",22));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
+  const GI="To practice mastered skills at home, you can:",gn=(typeof F.m.genEdit==="string"?F.m.genEdit:genNote()).replace(GI,"").trim();
+  if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(GI)));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
   kids.push(h("Sign-off"));
   kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
   const sigRows=[new TableRow({children:[lab(""),lab("Name"),lab("Signature"),lab("Date")]})]
