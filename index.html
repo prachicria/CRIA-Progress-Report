@@ -391,7 +391,7 @@ const GEN={
   general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
 };
 // ===== Note by Care Team =====
-const CARE_STR=[["happy","Happy"],["cheerful","Cheerful"],["curious","Curious"],["energetic","Energetic"],["friendly","Friendly"],["playful","Playful"],["kind","Kind"],["calm","Calm"],["helpful","Helpful"],["creative","Creative"]];
+const CARE_STR=[["happy","Happy","joy"],["cheerful","Cheerful","cheer"],["curious","Curious","curiosity"],["energetic","Energetic","energy"],["friendly","Friendly","friendliness"],["playful","Playful","playfulness"],["kind","Kind","kindness"],["calm","Calm","calmness"],["helpful","Helpful","helpfulness"],["creative","Creative","creativity"]];
 const CARE_END="We, at CRIA, are proud and look forward to working together with you in the months ahead to celebrate many more milestones together.";
 function C(){if(!F.care||typeof F.care!=="object")F.care={};const c=F.care;if(!c.str||typeof c.str!=="object")c.str={};return c;}
 function careStrCount(){const c=C();return CARE_STR.filter(x=>c.str[x[0]]).length;}
@@ -410,10 +410,10 @@ function tidyText(t){
 }
 function careNote(){
   const c=C(),n=firstName()||"The child";
-  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[1].toLowerCase());
+  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[2]);
   const mo=tidyText(c.moment);
   let p1="";
-  if(st.length)p1=n+" is "+joinList(st)+" in every session.";
+  if(st.length)p1=n+" brings "+joinList(st)+" into every session.";
   if(mo)p1+=(p1?" ":"")+"A notable moment from this period: "+mo;
   if(!p1)return "";
   return p1;
