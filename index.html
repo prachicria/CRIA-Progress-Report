@@ -375,7 +375,7 @@ const GEN={
 };
 function firstName(){return (F.child.trim().split(/\s+/)[0])||"";}
 function pro(t){const n=firstName()||"the child";const he=F.gender==="Boy"?"he":F.gender==="Girl"?"she":n,him=F.gender==="Boy"?"him":F.gender==="Girl"?"her":n;return t.replace(/\{he\}/g,he).replace(/\{him\}/g,him);}
-function genSkills(){return PROG.map(p=>p[0]).filter(id=>GEN[id]&&F.m.p[id]&&F.m.p[id].on&&F.m.p[id].own&&F.m.p[id].own.on);}
+function genSkills(){return PROG.map(p=>p[0]).filter(id=>{const r=F.m.p[id];return GEN[id]&&r&&r.on&&r.own&&r.own.on&&(!PK[id].subs||Object.values(r.own.sub||{}).some(Boolean));});}
 function genNote(){
   const ids=genSkills();if(!ids.length)return "";
   const gx=F.m.gx||{},enc=[],qw=[];
@@ -486,8 +486,9 @@ function exTxt(x){x=(x||"").trim().replace(/[.\s]+$/,"");return x?" (e.g. "+x+")
 function progressItems(){
   const own=[],help=[];
   PROG.forEach(p=>{const r=F.m.p[p[0]];if(!r||!r.on)return;P(p[0]);
-    if(r.own.on)own.push(cap(phraseOf(p[0],r.own))+exTxt(r.own.ex));
-    if(r.help.on)help.push(cap(phraseOf(p[0],r.help))+exTxt(r.help.ex));});
+    const ok=L=>L.on&&(!PK[p[0]].subs||Object.values(L.sub||{}).some(Boolean));
+    if(ok(r.own))own.push(cap(phraseOf(p[0],r.own))+exTxt(r.own.ex));
+    if(ok(r.help))help.push(cap(phraseOf(p[0],r.help))+exTxt(r.help.ex));});
   F.m.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(i);const nm=cap(o.name.trim());
     if(o.own.on)own.push(nm+exTxt(o.own.ex));if(o.help.on)help.push(nm+exTxt(o.help.ex));});
   return {own,help};
@@ -556,11 +557,11 @@ function buildDocx(){
   const cell=(t,o)=>new TableCell(Object.assign({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({children:[run(t||"",o&&o.run)]})]},o&&o.cell||{}));
   const lab=(t)=>cell(t,{run:{bold:true}});
   const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[2100,2600,2000,2900],rows:[
-    new TableRow({children:[lab("Child name"),cell(F.child),lab("Age"),cell(F.age?F.age+" years":"")]}),
-    new TableRow({children:[lab("Gender"),cell(F.gender),lab("Report period"),cell(period())]}),
+    new TableRow({children:[lab("Child Name"),cell(F.child),lab("Age"),cell(F.age?F.age+" years":"")]}),
+    new TableRow({children:[lab("Gender"),cell(F.gender),lab("Reporting Period"),cell(period())]}),
     new TableRow({children:[lab(therapists().length>1?"Therapists":"Therapist"),cell(therapists().join(", ")),lab("Supervisor"),cell(F.sup.trim()||"None")]}),
-    new TableRow({children:[lab("Therapy setting"),cell(F.setting),lab("Therapy start"),cell(startDate())]}),
-    new TableRow({children:[lab("Session frequency"),cell(freq(),{cell:{columnSpan:3}})]})
+    new TableRow({children:[lab("Therapy Setting"),cell(F.setting),lab("Therapy Start Date"),cell(startDate())]}),
+    new TableRow({children:[lab("Session Frequency"),cell(freq(),{cell:{columnSpan:3}})]})
   ]});
   const bullet=t=>p(run(t),{bullet:{level:0},spacing:{after:60}});
   const num=t=>p(run(t),{numbering:{reference:"goals",level:0},spacing:{after:60}});
@@ -580,7 +581,7 @@ function buildDocx(){
   kids.push(new Paragraph({spacing:{before:80,after:240},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:1}},children:[]}));
   kids.push(p(run("Progress Report",{bold:true,size:36}),{spacing:{after:200}}));
   kids.push(details);
-  kids.push(h("Primary objectives for this reporting period"));
+  kids.push(h("Primary Objectives for this Reporting Period"));
   kids.push(p(run(objSentence())));
   chosenAreas().forEach(a=>kids.push(bullet(a)));
   kids.push(p(run("Manding (Requesting)",{bold:true,size:30,color:PURPLE}),{spacing:{before:320,after:120},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
@@ -591,7 +592,7 @@ function buildDocx(){
   if(pr.own.length){kids.push(p(run(" On own ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),{spacing:{before:60,after:60}}));pr.own.forEach(t=>kids.push(bullet(t)));}
   if(pr.help.length){kids.push(p(run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),{spacing:{before:120,after:60}}));pr.help.forEach(t=>kids.push(bullet(t)));}
   const gl=allGoals();
-  if(gl.length){kids.push(h("Future goals",22));gl.forEach(t=>kids.push(num(t)));}
+  if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(num(t)));}
   const gn=genNote();
   if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(gn)));}
   kids.push(h("Sign-off"));
