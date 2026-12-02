@@ -471,6 +471,10 @@ const TPROG=[
   ["catitems","Labelling category given the items","apple, banana, mango: fruits",null,()=>"labels the category of items"],
   ["func","Labelling items given their function","\"What do you drink from?\": cup",null,()=>"labels items when told their function"],
   ["funcitem","Labelling function given the item","\"What do you do with a cup?\": drink",null,()=>"labels the function of items"],
+  ["clock","Clock/Time concept","big hand, small hand, o'clock",null,()=>"labels clock and time concepts"],
+  ["obsname","Observational naming","router, inverter, camera",null,()=>"learns new names through observation"],
+  ["absurd","Labelling absurdities/problems (what is wrong / missing)","\"What is wrong?\", \"What is missing?\"",null,()=>"labels absurdities and problems (what is wrong or missing)"],
+  ["negation","Labelling negation (which is not / oddity)","\"Which one is not a fruit?\", odd one out",null,()=>"labels negation (which is not, odd one out)"],
   ["adj","Labelling using adjectives","big, red, soft",null,()=>"uses adjectives while labelling"],
   ["pron","Labelling using pronouns","he, she, they",null,()=>"uses pronouns while labelling"],
   ["adv","Labelling using adverbs","slowly, carefully",null,()=>"uses adverbs while labelling"],
@@ -489,10 +493,14 @@ const TPROG=[
   ["novel","Labelling new pictures/items","pictures not taught before",null,()=>"labels new pictures and items"],
   ["general","Labelling with new people and places","at home, school, new people",null,()=>"labels things with new people and in new places"]
 ];
-const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","places","sounds","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture"]],["Using it everywhere",["newlab","spont","env","novel","general"]]];
-const TCHIP={reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People (familiar, community helpers)",places:"Places (familiar, community)",sounds:"Sounds",body:"Body parts",clothes:"Clothing",feelings:"Feelings & internal states",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
+const TGROUPS=[["Basics",["reinf","objects","pictures","actpics","actions","people","places","sounds","body","clothes","feelings","zones"]],["Describing",["assoc","parts","featgiven","itemfeat","itemcat","catitems","func","funcitem","clock"]],["Grammar",["adj","pron","adv","prep"]],["Combining words",["twocomp","adjnoun","threecomp","carrier","describe"]],["Thinking",["flex","yesno","picture","absurd","negation"]],["Using it everywhere",["newlab","obsname","spont","env","novel","general"]]];
+const TCHIP={clock:"Clock/Time Concept",obsname:"Observational Naming",absurd:"Absurdities/Problems (wrong / missing)",negation:"Negation (which is not / oddity)",reinf:"Favourite items",objects:"Common objects",pictures:"Pictures",actpics:"Action pictures",actions:"Ongoing actions",people:"People (familiar, community helpers)",places:"Places (familiar, community)",sounds:"Sounds",body:"Body parts",clothes:"Clothing",feelings:"Feelings & internal states",zones:"Emotional zones",assoc:"Associated pictures",parts:"Parts of items",featgiven:"Features (given item)",itemfeat:"Item (given features)",itemcat:"Item (given category)",catitems:"Category (given items)",func:"Item (given function)",funcitem:"Function (given item)",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",twocomp:"Noun + verb",adjnoun:"Adjective + noun",threecomp:"Three-part labels",carrier:"Carrier phrases",describe:"Describing pictures",flex:"Flexibility",yesno:"Yes / no",picture:"Picture who/what",newlab:"Learns new labels quickly",spont:"Spontaneously",env:"In the environment",novel:"New pictures/items",general:"New people & places"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
+  clock:["talk about time","point to the clock at meal and bed times and ask what time it is"],
+  obsname:["learn names by watching and listening","name new things at home (router, inverter) while {he} watches, then ask {him} later"],
+  absurd:["say what is wrong or missing","set the table with a plate missing, or show a silly picture, and ask what is wrong"],
+  negation:["find the odd one out","show a few items and ask \"Which one is not a fruit?\""],
   reinf:["name favourite items","hold up a favourite snack or toy and wait for {him} to name it"],
   objects:["name everyday objects","at meals or bath time, point to things (cup, spoon, soap) and wait for {him} to name them"],
   pictures:["name pictures in books","read picture books together and pause so {he} can name what {he} sees"],
@@ -759,7 +767,11 @@ function pasteParseT(line){
   const call=c;c=c.replace(/\(.*?\)?$/,"").replace(/\(|\)/g," ").trim();
   const ex=pasteCleanT(tgt)||pasteCleanT(cat);
   const R=id=>({line,id,ex,lvk});
-  if(!c||/what is wrong|which is not|what is missing|oddity|worksheet|clock|observational/.test(c))return {line,id:null};
+  if(/what is wrong|what is missing|absurd/.test(c))return R("absurd");
+  if(/which is not|oddity|odd one|negation/.test(c))return R("negation");
+  if(/clock|time/.test(c))return R("clock");
+  if(/observational/.test(c))return R("obsname");
+  if(!c||/worksheet/.test(c))return {line,id:null};
   if(/yes\s*\/?\s*no/.test(c))return R("yesno");
   if(/community helper/.test(c))return R("people");
   if(/reverse/.test(c)&&/fun?ction/.test(c))return R("func");
