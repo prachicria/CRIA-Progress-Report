@@ -328,7 +328,7 @@ const TPROG=[
   ["sounds","Labelling sounds","whisper, doorbell, dog barking",null,()=>"labels sounds"],
   ["body","Labelling body parts","nose, hand, tummy",null,()=>"labels body parts"],
   ["clothes","Labelling clothing","shirt, shoes, cap",null,()=>"labels clothing"],
-  ["feelings","Labelling feelings (self, others, pictures)","happy, sad, tired, sick, frustrated",null,()=>"labels feelings in self, others and pictures"],
+  ["feelings","Labelling feelings (self, others, pictures)","happy, sad, tired, sick, frustrated",null,()=>"labels feelings (in self, others and pictures)"],
   ["zones","Labelling emotional zones","blue, green, yellow, red zone",null,()=>"labels emotional zones"],
   ["assoc","Labelling associated pictures","sock and shoe, brush and paste",null,()=>"labels associated pictures"],
   ["parts","Labelling parts of items","wheel of a car, tail of a dog",null,()=>"labels parts of items"],
@@ -523,28 +523,35 @@ function checkArea(A){
 // Combine ticked skills into 1-2 sentences per level (On own / With help)
 function levelSentences(A,lk,ownUsed){
   const X=D(A),n=firstName()||"The child",PR=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;
-  const grp=[],byKey={},solo=[],soloEx=[],oth=[],othEx=[],start=[];
+  const clean=e=>(e||"").trim().replace(/^e\.?g\.?[:,]?\s*/i,"").replace(/[.\s]+$/,"");
+  const withEg=(obj,e)=>e?obj.replace(/\s*\([^)]*\)$/,"")+" (e.g. "+e+")":obj;
+  const grp=[],byKey={},solo=[],oth=[],start=[];
   A.prog.forEach(p=>{const id=p[0],r=X.p[id];if(!r||!r.on)return;P(A,id);const L=r[lk];
     if(!L.on||!subsOk(A,id,L))return;
     if(lk==="help"&&A.PK[id].hph){start.push(A.PK[id].hph());return;}
-    const ph=phraseOf(A,id,L),e=(L.ex||"").trim().replace(/[.\s]+$/,"");
+    const ph=phraseOf(A,id,L),e=clean(L.ex);
     const m=ph.match(/^(\S+) (.+?)( questions| while requesting| while labelling)?$/);
-    if(!m||/,/.test(ph)||/^makes /.test(ph)){solo.push(ph);if(e)soloEx.push(e);return;}
-    const key=m[1]+"|"+(m[3]||"");let g=byKey[key];if(!g){g=byKey[key]={verb:m[1],suf:m[3]||"",objs:[],e:[]};grp.push(g);}
-    g.objs.push(m[2]);if(e)g.e.push(e);});
-  X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(A,i);if(o[lk].on){const nm=o.name.trim();oth.push(/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm);const e=(o[lk].ex||"").trim().replace(/[.\s]+$/,"");if(e)othEx.push(e);}});
-  const qt=x=>/^["“‘']/.test(x)?x:"\""+x+"\"",eg=a=>a.length?" (e.g. "+a.slice(0,3).map(qt).join(", ")+")":"";
-  const cl=grp.map(g=>({t:g.verb+" "+joinList(g.objs)+g.suf,e:g.e}));
-  solo.forEach((t,i)=>cl.push({t,e:i===0?soloEx:[]}));
+    if(!m||/,/.test(ph.replace(/\([^)]*\)/g,""))||/^makes /.test(ph)){solo.push(e?ph+" (e.g. "+e+")":ph);return;}
+    const key=m[1]+"|"+(m[3]||"");let g=byKey[key];if(!g){g=byKey[key]={verb:m[1],suf:m[3]||"",objs:[],qe:[]};grp.push(g);}
+    if(m[3]===" questions"){g.objs.push(m[2]);if(e)g.qe.push(e);}else g.objs.push(withEg(m[2],e));});
+  X.oth.forEach((o,i)=>{if(!has((o.name||"").trim()))return;O(A,i);if(o[lk].on){const nm=o.name.trim();oth.push(withEg(/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm,clean(o[lk].ex)));}});
+  // clauses: at most 3 skills each
+  const cl=[];
+  grp.forEach(g=>{if(g.qe.length||g.suf===" questions"){cl.push(g.verb+" "+joinList(g.objs)+g.suf+(g.qe.length?" (e.g. "+g.qe.join("; ")+")":""));return;}
+    const N=g.objs.length,parts=Math.ceil(N/3);
+    for(let k=0;k<parts;k++)cl.push(g.verb+" "+joinList(g.objs.slice(Math.round(k*N/parts),Math.round((k+1)*N/parts)))+g.suf);});
+  solo.forEach(t=>cl.push(t));
+  // sentences: at most 2 clauses each
+  const sent=cl.map(c=>[c]);
   const out=[];
   if(lk==="own"){
-    if(cl.length){out.push(n+" now independently "+cl[0].t+eg(cl[0].e)+".");
-      const rest=cl.slice(1);if(rest.length)out.push(PR+" "+joinList(rest.map(c=>c.t))+eg(rest.flatMap(c=>c.e))+".");}
-    if(oth.length)out.push((cl.length?PR+" is also":n+" is")+" independent with "+joinList(oth)+eg(othEx)+".");
+    sent.forEach((c,k)=>out.push((k===0?n+" now independently ":k%2?PR+" also ":PR+" ")+joinList(c)+"."));
+    if(oth.length)out.push((sent.length?PR+" is also":n+" is")+" independent with "+joinList(oth)+".");
   }else{
     const who=ownUsed&&F.gender?PR.toLowerCase():n;
-    if(cl.length)out.push("With support, "+who+" "+joinList(cl.map(c=>c.t))+eg(cl.flatMap(c=>c.e))+".");
-    if(oth.length)out.push((cl.length?PR+" also needs":n+" needs")+" support with "+joinList(oth)+eg(othEx)+".");
+    const pr2=F.gender?PR.toLowerCase():n;
+    sent.forEach((c,k)=>out.push("With support, "+(k===0?who+" ":pr2+" also ")+joinList(c)+"."));
+    if(oth.length)out.push((sent.length?PR+" also needs":n+" needs")+" support with "+joinList(oth)+".");
     if(start.length)out.push((out.length||(ownUsed&&F.gender)?PR:n)+" "+joinList(start.map((x,i)=>i?x.replace(/^is starting to /,""):x))+".");
   }
   return out.join(" ");
