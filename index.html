@@ -308,16 +308,12 @@ const LEN=[["one","One word","single words"],["short","Short phrases (2–3 word
 // [id, label, hint, subs [id,label,phraseWord], phrase builder]
 const PROG=[
   ["calm","Calm body, no grabbing","waits and asks, does not grab",null,()=>"requests calmly, without grabbing"],
-  ["eye","Eye contact while requesting","looks at you when asking",null,()=>"makes eye contact while requesting"],
+  ["eye","Social referencing (eye contact)","looks at you when asking",null,()=>"makes eye contact while requesting"],
   ["items","Requesting items/activities","juice, ball, swing",null,()=>"requests items and activities"],
   ["actions","Requesting actions","push, open, tickle",null,()=>"requests actions"],
-  ["more","Requesting more","\"more juice\"",null,()=>"requests \"more\""],
-  ["hbs","Requesting help / break / stop","\"help me\", \"break please\"",[["help","help","help"],["break","break","a break"],["stop","stop","to stop"]],w=>"requests "+w],
+  ["hbs","Requesting help / break / stop / more","\"help me\", \"break please\", \"more juice\"",[["help","help","help"],["break","break","a break"],["stop","stop","to stop"],["more","more","\"more\""]],w=>"requests "+w],
   ["attention","Requesting attention","\"look\", \"ma'am\"",null,()=>"requests attention"],
-  ["missing","Requesting missing items","asks for the missing piece",null,()=>"requests missing items"],
   ["permission","Requesting permission","\"Can I take this?\"",null,()=>"requests permission"],
-  ["info","Requesting information","\"Where is my bag?\"",null,()=>"requests information"],
-  ["yesno","Yes / no while requesting","says yes or no when offered",null,()=>"uses yes/no while requesting"],
   ["q_what","\"What\"","\"What is in the box?\"",null,()=>"asks \"what\" questions"],
   ["q_where","\"Where\"","\"Where is the ball?\"",null,()=>"asks \"where\" questions"],
   ["q_when","\"When\"","\"When is snack time?\"",null,()=>"asks \"when\" questions"],
@@ -334,8 +330,8 @@ const PROG=[
   ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
   ["general","Requesting from peers / new people / new places","asks other children, new adults",[["peers","peers","from peers"],["people","new people","from new people"],["places","new places","in new places"]],w=>"requests "+w]
 ];
-const PGROUPS=[["Basics",["calm","eye","items","actions","more","hbs","attention","missing","permission","info","yesno"]],["Using question words while requesting",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Using grammar while requesting",["g_adj","g_prep","g_pron","g_adv"]],["Using it everywhere",["spont","future","general"]]];
-const CHIP={calm:"Calm body, no grabbing",eye:"Eye contact",items:"Items/activities",actions:"Actions",more:"More",hbs:"Help / break / stop",attention:"Attention",missing:"Missing items",permission:"Permission",info:"Information",yesno:"Yes / no",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do / can / does / will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",spont:"Spontaneously",future:"Future items/activities",general:"Peers / new people / places"};
+const PGROUPS=[["Basic Requests",["items","actions","attention","permission","hbs"]],["Requesting Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Advanced Requests (Using Grammar)",["g_adj","g_prep","g_pron","g_adv"]],["Using it everywhere",["future","general"]],["Requesting Behaviours",["calm","eye","spont"]]];
+const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing (eye contact)",items:"Items/Activities",actions:"Actions",more:"More",hbs:"Help / Break / Stop / More",attention:"Attention",missing:"Missing items",permission:"Permission",info:"Information",yesno:"Yes / no",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do / can / does / will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",spont:"Spontaneously",future:"Future items/activities",general:"Peers / new people / places"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Receptive Language: Comprehension"],["exp","Expressive Language: Requesting, Labelling, Conversation"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
@@ -371,7 +367,7 @@ const GEN={
   items:["request items and activities","keep favourite items in sight but out of reach"],
   actions:["request actions (push, open, tickle)","pause during tickles, swings or pushes and wait for {him} to ask"],
   more:["ask for \"more\"","give small portions of snacks or short turns at play"],
-  hbs:["ask for help or a break when needed","use tight lids or hard-to-open boxes and wait for {him} to ask for help"],
+  hbs:["ask for help, a break or \"more\" when needed","use tight lids or hard-to-open boxes and wait for {him} to ask for help"],
   attention:["call for attention (\"look\", \"Mumma\")","stay nearby but busy, and respond when {he} calls you"],
   missing:["ask for missing items","give a bowl without a spoon, or a puzzle with a piece missing"],
   permission:["ask for permission (\"Can I…?\")","wait for \"Can I…?\" before {he} takes things that belong to others"],
