@@ -43,6 +43,7 @@ h1{font-size:19px;font-weight:600;margin:0}
 .brand .c{color:var(--blue)} .brand .p{color:var(--purple)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .card h2{font-size:17px;font-weight:600;margin:0}
+.card h2.blue-h{color:var(--blue)}
 .hint{font-size:14px;color:var(--muted);margin:0}
 input{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:9px 12px;width:100%}
 input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -128,6 +129,13 @@ section,.sec{scroll-margin-top:64px}
 .newbtn{min-height:38px;font-size:14px;padding:6px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 .newbtn.warn{border-color:var(--err);color:var(--err)}
 .oth{display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--field)}
+/* General Details: slightly smaller text */
+.gd label{font-size:12px}
+.gd .gl{font-size:13px}
+.gd input{font-size:15px;min-height:42px;padding:8px 11px}
+.gd select{font-size:14px;min-height:42px;padding:8px 4px}
+.gd .opt{font-size:14px;min-height:42px}
+.gd .hint{font-size:12px!important}
 </style>
 </head>
 <body>
@@ -144,15 +152,15 @@ section,.sec{scroll-margin-top:64px}
   <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-goals">Future goals</button></nav>
 
   <section class="card" id="s-details">
-    <div class="row2"><h2>General details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
+    <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
     <div class="gd">
       <div class="nameage"><label>Child name<input id="f-child" maxlength="40" autocomplete="off"></label><label>Age (years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
       <div><p class="gl">Gender</p><div class="seg2" role="group" aria-label="Gender">
         <button type="button" class="opt" data-gen="Boy" aria-pressed="false">Boy</button>
         <button type="button" class="opt" data-gen="Girl" aria-pressed="false">Girl</button>
       </div></div>
-      <div><p class="gl">Report period</p><div class="per"><label>Start<select id="f-ps"></select></label><label>End<select id="f-pe"></select></label></div></div>
-      <div><p class="gl">Therapy start date</p><div class="per"><label>Month<select id="f-sm"></select></label><label>Year<select id="f-sy"></select></label></div></div>
+      <div><p class="gl">Reporting Period</p><div class="per"><label>Start<select id="f-ps"></select></label><label>End<select id="f-pe"></select></label></div></div>
+      <div><p class="gl">Therapy Start Date</p><div class="per"><label>Month<select id="f-sm"></select></label><label>Year<select id="f-sy"></select></label></div></div>
       <div><p class="gl">Therapists</p><div class="th3">
         <label>Therapist 1<input id="f-ther" maxlength="40" autocomplete="off"></label>
         <label>Therapist 2 (if any)<input id="f-t2" maxlength="40" autocomplete="off"></label>
@@ -171,7 +179,7 @@ section,.sec{scroll-margin-top:64px}
   </section>
 
   <section class="card" id="s-obj">
-    <h2>Primary objectives for this reporting period</h2>
+    <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
     <p id="objText" style="margin:0;font-size:15px"></p>
     <p class="gl" style="margin-top:4px">Areas worked on</p>
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
@@ -233,7 +241,7 @@ const PROG=[
 ];
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
-const AREAS=[["lang","Language & Communication (Receptive/Expressive)"],["found","Foundational Skills (JA, Vocal and Motor Imitation, Tracking etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance & Cognitive Skills"],["play","Play & Leisure"],["acad","Academic Skills & Learning Readiness"],["behav","Behavior Support"]];
+const AREAS=[["lang","Language & Communication (Receptive/Expressive)"],["found","Foundational Skills (JA, Vocal and Motor Imitation, Tracking etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance & Cognitive Skills"],["play","Play & Leisure"],["acad","Academic Skills & Learning Readiness"],["prevoc","Pre-Vocational Skills"],["hots","HOTS (Higher-Order Thinking Skills)"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -404,9 +412,9 @@ function validateAll(){
   if(!F.child.trim()){done(false,"Write the child's name at the top first.");$("f-child").focus();return false;}
   if(!F.age||!(+F.age>0&&+F.age<30)){done(false,"Write the child's age in years.");$("f-age").focus();return false;}
   if(!F.gender){done(false,"Choose the child's gender: Boy or Girl.");document.querySelector("[data-gen]").focus();return false;}
-  if(F.pe<F.ps){done(false,"Report period end can't be before the start.");$("f-pe").focus();return false;}
+  if(F.pe<F.ps){done(false,"Reporting period end can't be before the start.");$("f-pe").focus();return false;}
   if(F.sm===""||F.sy===""){done(false,"Choose the therapy start month and year.");$("f-sm").focus();return false;}
-  if(+F.sy*12+(+F.sm)>2026*12+5+F.pe){done(false,"Therapy start date can't be after the report period.");$("f-sm").focus();return false;}
+  if(+F.sy*12+(+F.sm)>2026*12+5+F.pe){done(false,"Therapy start date can't be after the reporting period.");$("f-sm").focus();return false;}
   if(!therapists().length){done(false,"Write at least one therapist's name.");$("f-ther").focus();return false;}
   if(!F.setting){done(false,"Choose the therapy setting: Online or Onsite.");document.querySelector("[data-set]").focus();return false;}
   if(!DAYS.some(x=>F.days[x[0]])){done(false,"Tick the session days.");document.querySelector("[data-day]").focus();return false;}
