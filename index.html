@@ -227,6 +227,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 .pasteopts label{display:flex;align-items:center;gap:5px}.pasteopts input{width:auto;min-height:0}
 .pastelist{margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
 .pastelist .pl{color:var(--muted)}
+.pfixsel{font-size:12px;min-height:30px;padding:2px 4px;margin-left:4px;max-width:260px;width:auto;display:inline-block}
+.linkish{border:0;background:none;color:var(--blue);text-decoration:underline;font-size:12px;padding:0 2px;min-height:0;cursor:pointer}
 .pflag{color:#8A5A00;background:#FFF4D6;border-radius:6px;padding:1px 6px;font-size:12px}.pastelist li.bad{color:var(--err)}
 .cb.rd{border-radius:50%!important}.rb[aria-checked="true"] .cb.rd{box-shadow:inset 0 0 0 3px #fff}.instr li{margin:2px 0}
 /* Phones: keep typing boxes at 16px so iPhone does not zoom in */
@@ -863,18 +865,39 @@ function pasteParse(line){
 }
 function pasteBox(A){const k=A.k,eg=k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
   return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k==="m"||k==="t"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(k==="m"?"Mand":"Tact")+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
-function pasteRows(A){return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean);}
+function pasteRows(A){
+  const fix=A.pfix||{};
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean).map(r=>{
+    if(r.id||!fix[r.line])return r;
+    if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
+    const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
+    const progI=parts.findIndex(x=>/^(mand|tact)\s*-/i.test(x));
+    const rest=progI>=0?parts.slice(progI+1):parts;            // drop Area/Program columns if present
+    const name=rest.length>1?rest[rest.length-2]:rest[0]||r.line, tgt=rest.length>1?rest[rest.length-1]:"";
+    let ex=(r.ex||tgt||r.line).replace(/\s+/g," ").trim();if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
+    return Object.assign({},r,{id:fix[r.line],ex,othName:name,fixed:true,why:null});});}
 function pasteSkillName(A,id){return A.titlePrefix(id)+(A.chip[id]||A.PK[id].label);}
+function pasteFixSelect(A,r,idx){
+  const opts=A.groups.map(g=>'<optgroup label="'+esc(g[0])+'">'+g[1].map(id=>'<option value="'+id+'">'+esc(A.titlePrefix(id)+(A.chip[id]||A.PK[id].label))+'</option>').join("")+'</optgroup>').join("");
+  return ' <select class="pfixsel" data-pfix="'+A.k+'|'+idx+'" aria-label="Put this line under"><option value="">Put this under…</option>'+opts+'<option value="__oth">➕ New "Other skill"</option><option value="__skip">Skip this line</option></select>';
+}
 function renderPastePrev(A){
   const k=A.k,rows=pasteRows(A),el=$(k+"-pasteprev");if(!el)return;
   if(!rows.length){el.innerHTML="";$(k+"-pasteadd").disabled=true;return;}
-  const ok=rows.filter(r=>r.id).length;
-  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(A.pasted?' lines added':' lines will be added')+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+(rows.some(r=>r.prompt)?' · ⚠ '+rows.filter(r=>r.prompt).length+' marked with prompt':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li>'+(A.pasted?'<b style="color:var(--ok)">✓</b> ':'')+'<span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(A,r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>'+': '+esc(r.ex)+(r.prompt?' <span class="pflag">⚠ with prompt: added, please check</span>':'')+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+'</li>').join("")+'</ul>';
+  A._rows=rows;
+  const ok=rows.filter(r=>r.id&&!r.skipped).length,bad=rows.filter(r=>!r.id&&!r.skipped).length;
+  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(A.pasted?' lines added':' lines will be added')+(bad?' · <b style="color:var(--err)">'+bad+' need'+(bad>1?'':'s')+' a decision</b>: pick where each one goes below':'')+(rows.some(r=>r.prompt)?' · ⚠ '+rows.filter(r=>r.prompt).length+' marked with prompt':'')+'</p><ul class="pastelist">'+rows.map((r,idx)=>{
+    if(r.skipped)return '<li style="opacity:.6"><span class="pl">'+esc(r.line)+'</span> · skipped <button type="button" class="linkish" data-punfix="'+k+'|'+idx+'">undo</button></li>';
+    if(r.id)return '<li>'+(A.pasted&&!r.fixed?'<b style="color:var(--ok)">✓</b> ':'')+'<span class="pl">'+esc(r.line)+'</span> → <b>'+(r.id==="__oth"?'New other skill: '+esc(r.othName):esc(pasteSkillName(A,r.id)))+'</b>: '+esc(r.ex)+(r.prompt?' <span class="pflag">⚠ with prompt: added, please check</span>':'')+(r.fixed?' <button type="button" class="linkish" data-punfix="'+k+'|'+idx+'">change</button>':'')+'</li>';
+    return '<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+pasteFixSelect(A,r,idx)+'</li>';}).join("")+'</ul>';
   $(k+"-pasteadd").disabled=!ok;
 }
 function pasteApply(A){
   const k=A.k,def="own",rows=pasteRows(A),left=[];let n=0;const skills=new Set();
-  rows.forEach(r=>{if(!r.id){left.push(r.line);return;}const s=P(A,r.id);s.on=true;const L=s[def];L.on=true;if(r.prompt&&r.ex&&!/prompt/i.test(r.ex))r.ex+=" (with prompt)";
+  rows.forEach(r=>{if(r.skipped)return;if(!r.id){left.push(r.line);return;}
+    if(r.id==="__oth"){const X=D(A);let i=X.oth.findIndex(o=>!has((o.name||"").trim())||normG(o.name)===normG(r.othName));if(i<0){X.oth.push({});i=X.oth.length-1;}
+      const o=O(A,i);if(!has((o.name||"").trim()))o.name=r.othName;o.own.on=true;const cur=(o.own.ex||"").trim();if(r.ex&&cur.toLowerCase().split(/\s*,\s*/).indexOf(r.ex.toLowerCase())<0)o.own.ex=cur?cur+", "+r.ex:r.ex;n++;skills.add("o"+i);return;}
+    const s=P(A,r.id);s.on=true;const L=s[def];L.on=true;if(r.prompt&&r.ex&&!/prompt/i.test(r.ex))r.ex+=" (with prompt)";
     if(r.sub){L.sub=L.sub||{};r.sub.forEach(x=>L.sub[x]=true);}
     const cur=(L.ex||"").trim(),have=cur.toLowerCase().split(/\s*,\s*/);if(r.ex&&have.indexOf(r.ex.toLowerCase())<0)L.ex=cur?cur+", "+r.ex:r.ex;
     n++;skills.add(r.id);});
@@ -959,7 +982,8 @@ document.addEventListener("click",e=>{
   if(d.cs){const c=C();if(!c.str[d.cs]&&careStrCount()>=4){const m=$("care-strmsg");m.textContent="You can tick up to 4. Untick one first.";m.hidden=false;return;}c.str[d.cs]=!c.str[d.cs];$("care-strmsg").hidden=true;save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
   if(t.id==="care-reset"){delete C().edit;save();$("care-ta").value=careNote();renderCarePrev();return;}
   if(d.padd){pasteApply(AR[d.padd]);return;}
-  if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
+  if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);return;}
+  if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
   if(d.addgoal){const A=AR[d.addgoal],X=D(A);if(X.goals.length<8){X.goals.push("");save();renderGoals(A);refocus('[data-g="'+A.k+'|'+(X.goals.length-1)+'"]');}return;}
@@ -970,6 +994,7 @@ document.addEventListener("input",e=>{
   if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
+  if(d.pfix){const[k,idx]=d.pfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&t.value){A.pfix=A.pfix||{};A.pfix[r.line]=t.value;renderPastePrev(A);}return;}
   if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
