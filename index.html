@@ -1055,7 +1055,7 @@ function buildDocx(){
   const D=window.docx;
   const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink,PageOrientation}=D;
   const INK="1D2233",BLUE="1A7EC2",PURPLE="7B4BB0",GREY="5B6275",LINE="B4BAC8";
-  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Calibri",size:21,color:INK},o||{}));
+  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Times New Roman",size:21,color:INK},o||{}));
   const p=(children,o)=>new Paragraph(Object.assign({children:Array.isArray(children)?children:[children],spacing:{after:80}},o||{}));
   const h=(t,size,color,o)=>p(run(t,{bold:true,size:size||24,color:color||INK}),Object.assign({spacing:{before:240,after:100}},o||{}));
   const border={style:BorderStyle.SINGLE,size:4,color:LINE};
