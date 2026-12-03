@@ -800,21 +800,27 @@ function mGoalId(goal){
     Object.assign(MGOAL,{itemsactivities:"items",items:"items",item:"items",itemactivities:"items",actions:"actions",helps:"help",breakstop:"brk",break:"brk",stop:"brk",peersnewpeople:"general",futureitemactivity:"future",dowillcandoes:"q_aux",docandoeswill:"q_aux"});}
   return MGOAL[normG(goal)]||null;}
 function reportMonths(){return MONTHS.slice(F.ps,F.pe+1).map(m=>m.toLowerCase());}
-// A row copied from the Maintenance Sheet: Added By | Area | Program | Goal | Target | Month Mastered | Intro | Mastery
-function pasteSheetRow(line,cols){
-  const area=(cols[1]||"").trim(),prog=(cols[2]||"").trim(),goal=(cols[3]||"").trim(),tgt=(cols[4]||"").trim(),month=(cols[5]||"").trim();
-  if(/^added by$/i.test((cols[0]||"").trim())||/^example/i.test((cols[0]||"").trim()))return null;
-  if(!/^mand/i.test(area||prog))return {line,id:null,why:(area||"this")+" row: not Manding"};
+// A row copied from the Maintenance Sheet. Any run of columns works, as long as it includes
+// Program, Goal and Target side by side (e.g. "Program | Goal | Target", or the whole row
+// "Added By | Area | Program | Goal | Target | Month Mastered | Intro | Mastery").
+function pasteSheetRow(line,cols,pi){
+  const prog=(cols[pi]||"").trim(),goal=(cols[pi+1]||"").trim(),tgt=(cols[pi+2]||"").trim();
+  const month=((cols[pi+3]||"").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/i)||[""])[0];
+  const area=(pi>0&&/^(mand|tact)$/i.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
+  if(!/^mand/i.test(area))return {line,id:null,why:area+" row: not Manding"};
   const id=mGoalId(goal);
-  if(!id)return {line,id:null,why:goal?"goal \u201c"+goal+"\u201d is not on the website":"no goal"};
-  if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report\u2019s period"};
+  if(!id)return {line,id:null,why:goal?"goal “"+goal+"” is not on the website":"no goal"};
+  if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report’s period"};
   if(!tgt)return {line,id:null,why:"no target"};
   let ex=tgt.replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(ex))ex=ex.slice(1,-1).trim();ex=ex.replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
   return {line,id,ex};
 }
 function pasteParse(line){
   const cols=line.replace(/\u00a0/g," ").split("\t");
-  if(cols.length>=5&&(/^mand|^tact/i.test((cols[1]||"").trim())||/^(mand|tact)\s*-/i.test((cols[2]||"").trim())||/^added by$/i.test((cols[0]||"").trim())))return pasteSheetRow(line.trim(),cols);
+  if(cols.length>=2&&cols.some(c=>/^(program|goal|target)/i.test(c.trim()))&&cols.some(c=>/^goal$/i.test(c.trim())))return null;   // header row
+  if(cols.length>=1&&/^example/i.test((cols[0]||"").trim()))return null;
+  const pi=cols.findIndex(c=>/^(mand|tact)\s*-\s*\S/i.test(c.trim()));
+  if(pi>=0&&cols.length>=pi+2)return pasteSheetRow(line.trim(),cols,pi);
   line=line.replace(/ /g," ").trim();if(!line)return null;
   let parts=line.split(/\t+|\s{2,}|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),cat="",tgt=line;
   if(parts.length>=2){cat=parts[0];tgt=parts.slice(1).join(" ");}
