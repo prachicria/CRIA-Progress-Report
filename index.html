@@ -561,16 +561,16 @@ const AL=[AR.m,AR.t];
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
 function sid(A,id){return A.k+"-"+id;}
-function P(A,id){const X=D(A);const r=X.p[id]||(X.p[id]={});if(!r.own)r.own={sub:{}};if(!r.help)r.help={sub:{}};if(r.lv){const L=r.lv===2?r.own:r.help;L.on=true;L.ex=L.ex||r.ex||"";L.sub=Object.assign({},r.sub||{});delete r.lv;delete r.ex;delete r.sub;}return r;}
-function O(A,i){const o=D(A).oth[i];if(!o.own)o.own={};if(!o.help)o.help={};if(o.lv){const L=o.lv===2?o.own:o.help;L.on=true;L.ex=L.ex||o.ex||"";delete o.lv;delete o.ex;}return o;}
+function P(A,id){const X=D(A);const r=X.p[id]||(X.p[id]={});if(!r.own)r.own={sub:{}};if(!r.help)r.help={sub:{}};if(!isBehav(A,id)){r.own.on=!!r.on;r.help.on=false;}if(r.lv){const L=r.lv===2?r.own:r.help;L.on=true;L.ex=L.ex||r.ex||"";L.sub=Object.assign({},r.sub||{});delete r.lv;delete r.ex;delete r.sub;}return r;}
+function O(A,i){const o=D(A).oth[i];if(!o.own)o.own={};if(!o.help)o.help={};if(o.lv){const L=o.lv===2?o.own:o.help;L.on=true;L.ex=L.ex||o.ex||"";delete o.lv;delete o.ex;}o.own.on=has((o.name||"").trim());o.help.on=false;return o;}
 const subsOk=(A,id,L)=>!A.PK[id].subs||Object.values(L.sub||{}).some(Boolean);
 function skillCount(A){const X=D(A);return A.prog.filter(p=>X.p[p[0]]&&X.p[p[0]].on).length+X.oth.filter(o=>has((o.name||"").trim())).length;}
 function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=>Object.values(X[g]||{}).some(Boolean));}
 
 function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill worked on this period, then mark what the child can do:<ul><li><b>Mastered (on own)</b> = targets the child does independently.</li><li><b>With help</b> = targets the child can do with support, if any.</li></ul>Under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered (on own)</span><span><b class="lg shelp"></b>With help</span><span><b class="lg both"></b>Both</span><span><b class="lg todo"></b>Not finished</span></div>'+(A.paste?pasteBox(A):'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
-  '<section class="card"><h2>3. Future Goals</h2><p class="hint">Skills with targets <b>With help</b> are added here by themselves. Untick any you don\'t want.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
+  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill the child has <b>mastered (does independently)</b> this period. Then, under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered, targets written</span><span><b class="lg todo"></b>Not finished (targets missing)</span></div>'+(A.paste?pasteBox(A):'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+  '<section class="card"><h2>3. Future Goals</h2><p class="hint">Behaviours that occur <b>with support</b> are added here by themselves. Untick any you don\'t want. Add the child\'s next targets below.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
   '<section class="card"><h2>4. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
   '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
   '<p class="genintro">To practice mastered skills at home, you can:</p><textarea class="genta" id="'+k+'-genta" data-genta="'+k+'" rows="9" maxlength="1500" aria-label="Note to parents"></textarea><p class="hint genhint" id="'+k+'-genhint"></p></div></section>';}
@@ -588,8 +588,7 @@ function lvLine(A,kind,key,L,s,lvk,hint){
     '<input class="small" maxlength="80" data-ex="'+ref+'" value="'+esc(L.ex)+'" placeholder="'+(lvk==="own"?"e.g. "+esc(eg)+" / more than 20":"(optional) targets done with help, e.g. "+esc(eg))+'" aria-label="'+(lvk==="own"?"Targets mastered or how many":"Still working on")+'"></div></div>';
 }
 function lvRow(A,kind,key,r,s,title,hint,eid){
-  return '<div class="prow" id="sk-'+eid+'"><div class="prh">'+title+'<span class="seg">'+lvBtn(A,kind,key,r.own,"own","Mastered (on own)")+lvBtn(A,kind,key,r.help,"help","With help")+'</span></div>'+
-    lvLine(A,kind,key,r.own,s,"own",hint)+lvLine(A,kind,key,r.help,s,"help",hint)+'<div class="err" id="e-'+eid+'" hidden></div></div>';
+  return '<div class="prow" id="sk-'+eid+'"><div class="prh">'+title+'</div>'+lvLine(A,kind,key,r.own,s,"own",hint)+'<div class="err" id="e-'+eid+'" hidden></div></div>';
 }
 function isBehav(A,id){return !!(A.behav&&A.behav.includes(id));}
 function behavRow(A,id){const s=A.PK[id],r=P(A,id),eid=sid(A,id);
@@ -654,13 +653,11 @@ function renderArea(A){renderQ1(A);renderProg(A);renderNote(A);}
 function renderAllAreas(){AL.forEach(renderArea);}
 function skillIssue(A,id){const r=D(A).p[id];if(!r||!r.on)return "";P(A,id);const s=A.PK[id];
   if(isBehav(A,id))return r.own.on||r.help.on?"":"Choose Occurs independently or Occurs with support.";
-  if(!r.own.on&&!r.help.on)return "Choose Mastered (on own), With help or both.";
   for(const [k,l] of LVS){const L=r[k];if(!L.on)continue;
     if(s.subs&&!s.subs.some(x=>L.sub&&L.sub[x[0]]))return l+": tick at least one of "+s.subs.map(x=>x[1]).join(", ")+".";
     if(k==="own"&&!has((L.ex||"").trim()))return "Mastered: write the targets mastered or how many.";}
   return "";}
 function othIssue(A,i){const o=D(A).oth[i];if(!has((o.name||"").trim()))return "";O(A,i);
-  if(!o.own.on&&!o.help.on)return "Choose Mastered (on own), With help or both.";
   if(o.own.on&&!has((o.own.ex||"").trim()))return "Mastered: write the targets mastered or how many.";return "";}
 function checkArea(A){
   let first=null,missing=0;const X=D(A);
@@ -798,25 +795,25 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="m"?"<i>Attention · Item + Action</i>, <i>Information · Who (unknown animal sound)</i>":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><div class="pasteopts"><span class="sublab">Add as:</span><label><input type="radio" name="'+k+'-pastelv" value="own" checked> Mastered (on own)</label><label><input type="radio" name="'+k+'-pastelv" value="help"> With help</label>'+(k==="t"?'<span class="sublab">Lines that say "with prompt" go to With help.</span>':'')+'</div><div id="'+k+'-pasteprev"></div><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are not mastered yet, so they are left out.</p><div id="'+k+'-pasteprev"></div><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean);}
 function pasteSkillName(A,id){return A.titlePrefix(id)+(A.chip[id]||A.PK[id].label);}
 function renderPastePrev(A){
   const k=A.k,rows=pasteRows(A),el=$(k+"-pasteprev");if(!el)return;
   if(!rows.length){el.innerHTML="";$(k+"-pasteadd").disabled=true;return;}
   const ok=rows.filter(r=>r.id).length;
-  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+' lines will be added'+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li><span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(A,r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>'+(r.lvk==="help"?' <i>(with help)</i>':'')+': '+esc(r.ex)+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ not sure where this goes</li>').join("")+'</ul>';
+  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+' lines will be added'+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li><span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(A,r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>'+': '+esc(r.ex)+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+'</li>').join("")+'</ul>';
   $(k+"-pasteadd").disabled=!ok;
 }
 function pasteApply(A){
-  const k=A.k,def=document.querySelector('input[name="'+k+'-pastelv"]:checked').value,rows=pasteRows(A),left=[];let n=0;const skills=new Set();
+  const k=A.k,def="own",rows=pasteRows(A),left=[];let n=0;const skills=new Set();
   rows.forEach(r=>{if(!r.id){left.push(r.line);return;}const s=P(A,r.id);s.on=true;const L=s[r.lvk||def];L.on=true;
     if(r.sub){L.sub=L.sub||{};r.sub.forEach(x=>L.sub[x]=true);}
     const cur=(L.ex||"").trim(),have=cur.toLowerCase().split(/\s*,\s*/);if(r.ex&&have.indexOf(r.ex.toLowerCase())<0)L.ex=cur?cur+", "+r.ex:r.ex;
     n++;skills.add(r.id);});
   save();renderProg(A);
   $(k+"-pastein").value=left.join("\n");renderPastePrev(A);
-  $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?"":"s")+" left in the box: tick those by hand.":" Check them below.");
+  $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?" was":"s were")+" not added and "+(left.length===1?"is":"are")+" still in the box (see ✗ above).":" Check them below.");
 }
 // Tacting: goal/category + target
 function pasteCleanT(t){t=(t||"").replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(t))t=t.slice(1,-1).trim();t=t.replace(/\(\s+/g,"(").replace(/\s+\)/g,")").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g,": ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/\s*,\s*/g,", ").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
@@ -827,7 +824,7 @@ function pasteParseT(line){
   if(parts.length>=2){cat=parts[0];tgt=parts.slice(1).filter(Boolean).join(" ");}else{cat=parts[0];tgt="";}
   line=raw.trim();
   let c=cat.toLowerCase(),lvk=null;
-  if(/without\s*(text\s*)?prompt/.test(c))lvk="own";else if(/with\s*(text\s*)?prompt|prompted/.test(c))lvk="help";
+  if(!/without\s*(text\s*)?prompt/.test(c)&&/with\s*(text\s*)?prompt|prompted/.test(c))return {line,id:null,why:"with prompt: not mastered yet"};
   const call=c;c=c.replace(/\(.*?\)?$/,"").replace(/\(|\)/g," ").trim();
   const ex=pasteCleanT(tgt)||pasteCleanT(cat);
   const R=id=>({line,id,ex,lvk});
