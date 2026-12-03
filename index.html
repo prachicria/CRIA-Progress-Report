@@ -320,8 +320,15 @@ const PROG=[
   ["calm","Calm body (no grabbing)","waits and asks, does not grab",null,()=>"requests calmly, without grabbing"],
   ["eye","Social referencing while requesting (eye contact)","looks at you when asking",null,()=>"makes eye contact while requesting"],
   ["items","Requesting items/activities","juice, ball, swing",null,()=>"requests items and activities"],
-  ["actions","Requesting actions","push, open, tickle",null,()=>"requests actions"],
-  ["hbs","Requesting help / break / stop / more","\"help me\", \"break please\", \"more juice\"",[["help","help","help"],["break","break","a break"],["stop","stop","to stop"],["more","more","\"more\""]],w=>"requests "+w],
+  ["actions","Requesting actions","push, open, person name + please move",null,()=>"requests actions"],
+  ["help","Requesting help","when does not know, open lid",null,()=>"requests help"],
+  ["brk","Requesting a break / to stop","\"break please\", \"stop\"",null,()=>"requests a break or to stop"],
+  ["more","Requesting more","\"more juice\", \"more bubbles\"",null,()=>"requests \"more\""],
+  ["a2_nv","2-word mands: noun + verb","\"ball roll\", \"car go\"",null,()=>"uses two-word mands (noun + verb)"],
+  ["a2_an","2-word mands: attention + noun","\"ma'am, juice\"",null,()=>"uses two-word mands (attention + noun)"],
+  ["a2_av","2-word mands: attention + verb","\"didi, jump\", person name + please move",null,()=>"uses two-word mands (attention + verb)"],
+  ["a3_aan","3-word mands: attention + adjective + noun","\"ma'am, red ball\"",null,()=>"uses three-word mands (attention + describing word + noun)"],
+  ["a3_anv","3-word mands: attention + noun + verb","\"mumma, car go\"",null,()=>"uses three-word mands (attention + noun + verb)"],
   ["attention","Requesting attention","\"look\", \"ma'am\"",null,()=>"requests attention"],
   ["permission","Requesting permission","\"Can I take this?\"",null,()=>"requests permission"],
   ["q_what","\"What\"","\"What is in the box?\"",null,()=>"asks \"what\" questions"],
@@ -338,10 +345,10 @@ const PROG=[
   ["g_adv","Requesting using adverbs","how words: softly, slowly, loudly",null,()=>"uses adverbs while requesting"],
   ["spont","Spontaneous requesting (independent requests)","asks without being prompted",null,()=>"requests spontaneously, without prompts",()=>"is starting to request spontaneously, with occasional prompts"],
   ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
-  ["general","Requesting from peers / new people","asks other children, new adults",[["peers","peers","peers"],["people","new people","new people"]],w=>"makes requests to "+w]
+  ["general","Requesting from peers / new people","asks other children, new adults",null,()=>"makes requests to peers and new people"]
 ];
-const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Basic Requests",["items","actions","attention","hbs"]],["Complex Requests (Grammar)",["g_adj","g_prep","g_pron","g_adv"]],["Requesting Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Other Requests",["permission","future","general"]]];
-const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",items:"Items/Activities",actions:"Actions",more:"More",hbs:"Help / Break / Stop / More",attention:"Attention",missing:"Missing items",permission:"Permission",info:"Information",yesno:"Yes / no",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do / can / does / will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",spont:"Spontaneous requesting (independent requests)",future:"Future Items/Activities",general:"Requesting Peers / New People"};
+const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",["items","actions","attention","help","brk","more"]],["Mand - Advanced",["a2_nv","a2_an","a2_av","a3_aan","a3_anv"]],["Mand - Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Mand - Other",["g_adj","g_prep","g_pron","g_adv","permission","future","general"]]];
+const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
 const AREAS=[["rec","Receptive Language: Comprehension"],["exp","Expressive Language: Requesting, Labelling, Conversation"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
@@ -360,6 +367,10 @@ if(!F||typeof F!=="object")F=blank();
 const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
 if(!F.m||!F.m.p)F.m=blankM();
 if(!F.t||!F.t.p)F.t=blankM();
+// older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
+if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
+  if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
+  delete F.m.p.hbs;}
 if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
 delete F.r;delete F.mode;delete F.other;delete F.areas;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();}
@@ -377,7 +388,14 @@ const GEN={
   items:["request items and activities","keep favourite items in sight but out of reach"],
   actions:["request actions (push, open, tickle)","pause during tickles, swings or pushes and wait for {him} to ask"],
   more:["ask for \"more\"","give small portions of snacks or short turns at play"],
-  hbs:["ask for help, a break or \"more\" when needed","use tight lids or hard-to-open boxes and wait for {him} to ask for help"],
+  help:["ask for help when needed","use tight lids or hard-to-open boxes and wait for {him} to ask for help"],
+  brk:["ask for a break or to stop","during a long task, wait for {him} to ask for a break"],
+  more:["ask for \"more\"","give small portions of snacks or short turns at play"],
+  a2_nv:["use two-word requests like \"push car\"","pause during play and wait for two words (\"open box\")"],
+  a2_an:["call you before asking (\"mumma, juice\")","stand a little away and wait for {him} to call you before {he} asks"],
+  a2_av:["call you and say what to do (\"didi, jump\")","in play, wait for {him} to call you and tell you the action"],
+  a3_aan:["add a describing word when asking (\"ma'am, red ball\")","offer two colours or sizes and wait for {him} to say which one"],
+  a3_anv:["ask in three words (\"mumma, car go\")","during play, wait for {him} to call you and say what to do with a toy"],
   attention:["call for attention (\"look\", \"Mumma\")","stay nearby but busy, and respond when {he} calls you"],
   missing:["ask for missing items","give a bowl without a spoon, or a puzzle with a piece missing"],
   permission:["ask for permission (\"Can I…?\")","wait for \"Can I…?\" before {he} takes things that belong to others"],
@@ -397,7 +415,7 @@ const GEN={
   g_adv:["use how-words (slowly, fast, loudly)","during swing or car play, wait for \"slowly\" or \"fast\""],
   spont:["ask without being prompted","set up a routine, then step back and wait instead of offering"],
   future:["ask for things that will happen later","show a simple picture plan of the day"],
-  general:["make requests with other children, new adults and in new places","on outings, let {him} ask the shopkeeper, grandparents or other children"]
+  general:["make requests to other children and new adults","on outings, let {him} ask the shopkeeper, grandparents or other children"]
 };
 // ===== Note by Care Team =====
 const CARE_STR=[["happy","Happy","joy"],["cheerful","Cheerful","cheer"],["curious","Curious","curiosity"],["energetic","Energetic","energy"],["friendly","Friendly","friendliness"],["playful","Playful","playfulness"],["kind","Kind","kindness"],["calm","Calm","calmness"],["helpful","Helpful","helpfulness"],["creative","Creative","creativity"]];
@@ -709,12 +727,13 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
-  m:{lead:{"Requesting Behaviours":"Good requesting habits","Basic Requests":"Ask for things","Complex Requests (Grammar)":"Use describing words when asking","Requesting Information":"Ask questions","Other Requests":"Other requests"},
-     pn:{calm:"waiting calmly without grabbing",eye:"looking at the person while asking",spont:"asking without being prompted",items:"items and activities",actions:"actions",attention:"attention",permission:"permission",future:"things for later",
+  m:{lead:{"Requesting Behaviours":"Good requesting habits","Mand - Basic":"Ask for things","Mand - Advanced":"Use longer requests","Mand - Information":"Ask questions","Mand - Other":"Other requests"},
+     pn:{calm:"waiting calmly without grabbing",eye:"looking at the person while asking",spont:"asking without being prompted",items:"items and activities",actions:"actions",attention:"attention",help:"help",brk:"a break or to stop",more:"\u201cmore\u201d",
+         a2_nv:"noun + verb",a2_an:"attention + noun",a2_av:"attention + verb",a3_aan:"attention + describing word + noun",a3_anv:"attention + noun + verb",
+         permission:"permission",future:"things for later",general:"requests to peers and new people",
          g_adj:"describing words",g_prep:"position words",g_pron:"pronouns",g_adv:"how-words",
-         q_what:"“what”",q_where:"“where”",q_when:"“when”",q_who:"“who”",q_which:"“which”",q_how:"“how”",q_why:"“why”",q_aux:"“can / do / will”"},
-     pnf:{hbs:L=>joinList([["help","help"],["break","a break"],["stop","to stop"],["more","“more”"]].filter(x=>L.sub&&L.sub[x[0]]).map(x=>x[1])),
-          general:L=>"requests to "+joinList([["peers","peers"],["people","new people"]].filter(x=>L.sub&&L.sub[x[0]]).map(x=>x[1]))},
+         q_what:"\u201cwhat\u201d",q_where:"\u201cwhere\u201d",q_when:"\u201cwhen\u201d",q_who:"\u201cwho\u201d",q_which:"\u201cwhich\u201d",q_how:"\u201chow\u201d",q_why:"\u201cwhy\u201d",q_aux:"\u201ccan / do / will\u201d"},
+     pnf:{},
      noEx:["calm","eye","spont"]},
   t:{lead:{"Basics":"Name things around {him}","Describing":"Describe things","Grammar":"Use describing and position words","Combining words":"Put words together","Thinking":"Think and reason","Using it everywhere":"Use labels in new ways"},
      pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures",actpics:"actions in pictures",actions:"actions",people:"people",places:"places",sounds:"sounds",body:"body parts",clothes:"clothes",feelings:"feelings",zones:"emotional zones",
@@ -759,7 +778,7 @@ function statusBullets(A,lk){
       const key=name;if(seenPn.has(key)){const it=items.find(i=>i.name===key);ex.forEach(e=>{if(it.ex.length<3&&!it.ex.includes(e))it.ex.push(e);});return;}
       seenPn.add(key);items.push({name,ex});});
     if(!items.length)return;
-    const text=g[0]==="Requesting Information"?joinList(items.map(i=>i.name))+(()=>{const e=items.flatMap(i=>i.ex).slice(0,3);return e.length?" (e.g. "+e.join(", ")+")":"";})()
+    const text=/Information$/.test(g[0])?joinList(items.map(i=>i.name))+(()=>{const e=items.flatMap(i=>i.ex).slice(0,3);return e.length?" (e.g. "+e.join(", ")+")":"";})()
       :joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex.join(", ")+")":"")));
     out.push({lead:pro(fr.lead[g[0]]||g[0]),text});
   });
@@ -774,7 +793,28 @@ function statusIntro(lk){const n=firstName()||"The child";return lk==="own"?n+" 
 const PASTE_WH={who:"q_who",where:"q_where",what:"q_what",which:"q_which",when:"q_when",how:"q_how",why:"q_why"};
 function pasteClean(t){t=(t||"").replace(/\s+/g," ").trim().replace(/^[\(\[]\s*|\s*[\)\]]$/g,"").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g," ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
   if(/^[A-Z][a-z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}
+function normG(t){return (t||"").toLowerCase().replace(/[^a-z0-9+]/g,"");}
+let MGOAL=null;
+function mGoalId(goal){
+  if(!MGOAL){MGOAL={};Object.entries(CHIP).forEach(([id,n])=>{MGOAL[normG(n)]=id;});
+    Object.assign(MGOAL,{itemsactivities:"items",items:"items",item:"items",itemactivities:"items",actions:"actions",helps:"help",breakstop:"brk",break:"brk",stop:"brk",peersnewpeople:"general",futureitemactivity:"future",dowillcandoes:"q_aux",docandoeswill:"q_aux"});}
+  return MGOAL[normG(goal)]||null;}
+function reportMonths(){return MONTHS.slice(F.ps,F.pe+1).map(m=>m.toLowerCase());}
+// A row copied from the Maintenance Sheet: Added By | Area | Program | Goal | Target | Month Mastered | Intro | Mastery
+function pasteSheetRow(line,cols){
+  const area=(cols[1]||"").trim(),prog=(cols[2]||"").trim(),goal=(cols[3]||"").trim(),tgt=(cols[4]||"").trim(),month=(cols[5]||"").trim();
+  if(/^added by$/i.test((cols[0]||"").trim())||/^example/i.test((cols[0]||"").trim()))return null;
+  if(!/^mand/i.test(area||prog))return {line,id:null,why:(area||"this")+" row: not Manding"};
+  const id=mGoalId(goal);
+  if(!id)return {line,id:null,why:goal?"goal \u201c"+goal+"\u201d is not on the website":"no goal"};
+  if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report\u2019s period"};
+  if(!tgt)return {line,id:null,why:"no target"};
+  let ex=tgt.replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(ex))ex=ex.slice(1,-1).trim();ex=ex.replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
+  return {line,id,ex};
+}
 function pasteParse(line){
+  const cols=line.replace(/\u00a0/g," ").split("\t");
+  if(cols.length>=5&&(/^mand|^tact/i.test((cols[1]||"").trim())||/^(mand|tact)\s*-/i.test((cols[2]||"").trim())||/^added by$/i.test((cols[0]||"").trim())))return pasteSheetRow(line.trim(),cols);
   line=line.replace(/ /g," ").trim();if(!line)return null;
   let parts=line.split(/\t+|\s{2,}|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),cat="",tgt=line;
   if(parts.length>=2){cat=parts[0];tgt=parts.slice(1).join(" ");}
@@ -783,19 +823,18 @@ function pasteParse(line){
   if(m=tl.match(/^\W*(who|where|what|which|when|how|why)\b(.*)$/))return {line,id:PASTE_WH[m[1]],ex:pasteClean(tgt.slice(tgt.toLowerCase().indexOf(m[1])+m[1].length))||m[1]};
   if(/^\W*(can|do|does|will)\b/.test(tl)&&/info|wh|question/.test(c))return {line,id:"q_aux",ex:pasteClean(tgt)};
   const hb=["help","break","stop","more"].filter(w=>new RegExp("\\b"+w+"\\b").test(tl));
-  if(hb.length&&(/action|help|break|stop|more|^$/.test(c)))return {line,id:"hbs",sub:hb,ex:pasteClean(tgt)};
+  if(hb.length&&(/action|help|break|stop|more|^$/.test(c)))return {line,id:hb[0]==="help"?"help":hb[0]==="more"?"more":"brk",ex:pasteClean(tgt)};
   if(/attention/.test(c))return {line,id:"attention",ex:pasteClean(tgt)};
   if(/permission/.test(c))return {line,id:"permission",ex:pasteClean(tgt)};
   if(/action/.test(c))return {line,id:"actions",ex:pasteClean(tgt)};
   if(/item|activit|object|food|toy|tangible|edible/.test(c))return {line,id:"items",ex:pasteClean(tgt)};
   if(/future/.test(c))return {line,id:"future",ex:pasteClean(tgt)};
-  if(/peer/.test(c))return {line,id:"general",sub:["peers"],ex:pasteClean(tgt)};
-  if(/new people|stranger/.test(c))return {line,id:"general",sub:["people"],ex:pasteClean(tgt)};
+  if(/peer|new people|stranger/.test(c))return {line,id:"general",ex:pasteClean(tgt)};
   const g={adjective:"g_adj",preposition:"g_prep",pronoun:"g_pron",adverb:"g_adv"};for(const k in g)if(c.indexOf(k)>=0)return {line,id:g[k],ex:pasteClean(tgt)};
   return {line,id:null};
 }
-function pasteBox(A){const k=A.k,eg=k==="m"?"<i>Attention · Item + Action</i>, <i>Information · Who (unknown animal sound)</i>":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are not mastered yet, so they are left out.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+function pasteBox(A){const k=A.k,eg=k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k==="m"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>), copy, and paste them below. Only <b>Mand</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are not mastered yet, so they are left out.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean);}
 function pasteSkillName(A,id){return A.titlePrefix(id)+(A.chip[id]||A.PK[id].label);}
 function renderPastePrev(A){
