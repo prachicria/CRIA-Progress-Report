@@ -247,7 +247,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
-    <div class="row2"><h2 class="blue-h">General Details</h2><button type="button" class="newbtn" id="clearAll">Clear form</button></div>
+    <div class="row2"><h2 class="blue-h">General Details</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="loadJson">Load from JSON</button><button type="button" class="newbtn" id="clearAll">Clear form</button></span></div>
+    <input type="file" id="loadFile" accept=".json,application/json" hidden>
     <div class="gd">
       <div class="nameage"><label class="na-name toplab">Child Name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab toplab">Gender</span><div class="seg2" role="group" aria-label="Gender">
         <button type="button" class="opt" data-gen="Boy" aria-pressed="false">Boy</button>
@@ -361,18 +362,22 @@ const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
 function blank(){return{sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function normalizeForm(F){
+  if(!F||typeof F!=="object")F=blank();
+  const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
+  if(!F.m||!F.m.p)F.m=blankM();
+  if(!F.t||!F.t.p)F.t=blankM();
+  // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
+  if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
+    if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
+    delete F.m.p.hbs;}
+  if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
+  delete F.r;delete F.mode;delete F.other;delete F.areas;
+  return F;
+}
 let F;
 try{F=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){F=null;}
-if(!F||typeof F!=="object")F=blank();
-const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
-if(!F.m||!F.m.p)F.m=blankM();
-if(!F.t||!F.t.p)F.t=blankM();
-// older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
-if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
-  if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
-  delete F.m.p.hbs;}
-if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
-delete F.r;delete F.mode;delete F.other;delete F.areas;
+F=normalizeForm(F);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();}
 const LVS=[["own","Mastered"],["help","With help"]];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1024,11 +1029,26 @@ async function saveFile(blob,name,okMsg){
   try{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);done(true,okMsg);}
   catch(e){done(false,"Could not download. Try another browser.");}
 }
+$("loadJson").addEventListener("click",()=>{$("loadFile").value="";$("loadFile").click();});
+$("loadFile").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  let obj;try{obj=JSON.parse(await f.text());}catch(x){done(false,"That file isn't a saved report (.json).");return;}
+  const data=obj&&obj.form?obj.form:obj;
+  if(!data||typeof data!=="object"||!("child" in data||"m" in data)){done(false,"That file isn't a saved CRIA report.");return;}
+  const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
+  if(hasWork&&!confirm("Replace what's in the form now with \u201c"+f.name+"\u201d?"))return;
+  F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();
+  AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;renderPastePrev(A);}});
+  if(document.body.classList.contains("stepmode"))showStep(0);else window.scrollTo({top:0});
+  done(true,"Loaded "+f.name+". Check the form, then Download Word.");
+});
 $("dlw").addEventListener("click",async()=>{
   if(!validateAll())return;
   if(!window.docx){done(false,"The Word tool did not load. Check the internet and reload the page.");return;}
   let blob;try{blob=await buildDocx();}catch(e){done(false,"Could not make the Word file. Reload the page and try again.");return;}
   await saveFile(blob,fileBase()+".docx","Word file saved. You can edit it in Word or Google Docs.");
+  const snap=new Blob([JSON.stringify({app:"CRIA Progress Report",version:1,savedAt:new Date().toISOString(),form:F},null,2)],{type:"application/json"});
+  await saveFile(snap,fileBase()+" - "+period().replace(" \u2013 "," to ")+".json","Word file and data file (.json) saved. Keep the .json to reload this report later.");
 });
 
 function buildDocx(){
