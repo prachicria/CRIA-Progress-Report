@@ -1075,10 +1075,10 @@ function buildDocx(){
   const none={style:BorderStyle.NONE,size:0,color:"FFFFFF"};
   const noB={top:none,bottom:none,left:none,right:none};
   const rp=(c)=>new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:20},children:c});
-  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[4100,7000,4100],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1500,9700,4000],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[
     new TableRow({children:[
-      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({children:[new ImageRun({data:logoBytes(),transformation:{width:100,height:55}})]})]}),
-      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:40})]})]}),
+      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({children:[new ImageRun({data:logoBytes(),transformation:{width:72,height:40}})]})]}),
+      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:120,right:0},children:[new Paragraph({spacing:{after:0},children:[run("Progress Report",{size:28,color:INK})]}),new Paragraph({spacing:{after:0},children:[run(period(),{size:18,color:GREY})]})]}),
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[
         rp([run("Shahpur Jat, New Delhi 110049",{size:18,color:GREY})]),
         rp([new ExternalHyperlink({link:"https://www.criafoundation.org/",children:[run("www.criafoundation.org",{size:18,color:PURPLE})]})])
