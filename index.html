@@ -1102,9 +1102,9 @@ function buildDocx(){
     else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7650,7650],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:[colA,colB].map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(x=>bullet(x)):[new Paragraph({children:[]})]}))})]}));}
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
-    kids.push(p(run(A.title,{bold:true,size:30,color:PURPLE}),{spacing:{before:320,after:120},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
+    kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{spacing:{before:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
     const rs=A.q1s();
-    if(rs){kids.push(h(A.howHead(firstName()||"the child"),22));kids.push(p(run(rs)));}
+    if(rs)kids.push(p([run(A.howHead(firstName()||"the child")+": ",{bold:true}),run(rs)],{spacing:{before:120,after:80}}));
     const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
     if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
     const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
@@ -1113,7 +1113,7 @@ function buildDocx(){
     const gl=allGoals(A);
     if(gl.length){kids.push(h("Future Goals",22));gl.forEach(t=>kids.push(p(run(t),{numbering:{reference:"goals",level:0,instance:ai+1},spacing:{after:60}})));}
     const gn=noteText(A);
-    if(gn){kids.push(h("Note to Parents for Generalization",22));kids.push(p(run(GI)));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
+    if(gn){kids.push(p([run("Note to Parents for Generalization: ",{bold:true}),run(GI.replace(/:$/," -"))],{spacing:{before:200,after:60}}));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
   });
   kids.push(h("Sign-off"));
   kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
