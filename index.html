@@ -247,7 +247,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
-    <div class="row2"><h2 class="blue-h">General Details</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="loadJson">Load from JSON</button><button type="button" class="newbtn" id="clearAll">Clear form</button></span></div>
+    <div class="row2"><h2 class="blue-h">General Details</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="saveJson">Save data (.json)</button><button type="button" class="newbtn" id="loadJson">Load from JSON</button><button type="button" class="newbtn" id="clearAll">Clear form</button></span></div>
     <input type="file" id="loadFile" accept=".json,application/json" hidden>
     <div class="gd">
       <div class="nameage"><label class="na-name toplab">Child Name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab toplab">Gender</span><div class="seg2" role="group" aria-label="Gender">
@@ -1029,6 +1029,12 @@ async function saveFile(blob,name,okMsg){
   try{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);done(true,okMsg);}
   catch(e){done(false,"Could not download. Try another browser.");}
 }
+// Paused for now: Download Word no longer saves the .json automatically (set to true to turn it back on).
+// The "Save data (.json)" button saves it whenever needed.
+const AUTO_JSON=false;
+async function saveJson(){const snap=new Blob([JSON.stringify({app:"CRIA Progress Report",version:1,savedAt:new Date().toISOString(),form:F},null,2)],{type:"application/json"});
+  await saveFile(snap,fileBase()+" - "+period().replace(" \u2013 "," to ")+".json","Data file (.json) saved. Use Load from JSON to reload this report later.");}
+$("saveJson").addEventListener("click",()=>{if(!F.child.trim()){done(false,"Write the child's name first.");return;}saveJson();});
 $("loadJson").addEventListener("click",()=>{$("loadFile").value="";$("loadFile").click();});
 $("loadFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -1047,8 +1053,7 @@ $("dlw").addEventListener("click",async()=>{
   if(!window.docx){done(false,"The Word tool did not load. Check the internet and reload the page.");return;}
   let blob;try{blob=await buildDocx();}catch(e){done(false,"Could not make the Word file. Reload the page and try again.");return;}
   await saveFile(blob,fileBase()+".docx","Word file saved. You can edit it in Word or Google Docs.");
-  const snap=new Blob([JSON.stringify({app:"CRIA Progress Report",version:1,savedAt:new Date().toISOString(),form:F},null,2)],{type:"application/json"});
-  await saveFile(snap,fileBase()+" - "+period().replace(" \u2013 "," to ")+".json","Word file and data file (.json) saved. Keep the .json to reload this report later.");
+  if(AUTO_JSON)await saveJson();
 });
 
 function buildDocx(){
