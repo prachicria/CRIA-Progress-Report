@@ -1063,6 +1063,7 @@ function buildDocx(){
   const cell=(t,o)=>new TableCell(Object.assign({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({children:[run(t||"",o&&o.run)]})]},o&&o.cell||{}));
   const lab=(t)=>cell(t,{run:{bold:true}});
   const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[2100,2600,2000,2900],rows:[
+    new TableRow({children:[new TableCell({borders,columnSpan:4,shading:{type:ShadingType.CLEAR,fill:"F0E9F8",color:"auto"},margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:26,color:PURPLE})]})]})]}),
     new TableRow({children:[lab("Child Name"),cell(F.child),lab("Age"),cell(F.age?F.age+" years":"")]}),
     new TableRow({children:[lab("Gender"),cell(F.gender),lab("Reporting Period"),cell(period())]}),
     new TableRow({children:[lab(therapists().length>1?"Therapists":"Therapist"),cell(therapists().join(", ")),lab("Supervisor"),cell(F.sup.trim()||"None")]}),
@@ -1075,10 +1076,9 @@ function buildDocx(){
   const none={style:BorderStyle.NONE,size:0,color:"FFFFFF"};
   const noB={top:none,bottom:none,left:none,right:none};
   const rp=(c)=>new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:20},children:c});
-  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1500,9700,4000],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7600,7600],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[
     new TableRow({children:[
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({children:[new ImageRun({data:logoBytes(),transformation:{width:72,height:40}})]})]}),
-      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:120,right:0},children:[new Paragraph({spacing:{after:0},children:[run("Progress Report",{size:28,color:INK})]})]}),
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[
         rp([run("Shahpur Jat, New Delhi 110049",{size:18,color:GREY})]),
         rp([new ExternalHyperlink({link:"https://www.criafoundation.org/",children:[run("www.criafoundation.org",{size:18,color:PURPLE})]})])
