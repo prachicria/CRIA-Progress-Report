@@ -1092,7 +1092,9 @@ function buildDocx(){
   if(ct){kids.push(h("Note by Care Team"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
   kids.push(h("Primary Objectives for this Reporting Period"));
   kids.push(p(run(objSentence())));
-  chosenAreas().forEach(a=>kids.push(bullet(a)));
+  {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
+    if(ca.length<3)ca.forEach(a=>kids.push(bullet(a)));
+    else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7650,7650],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:[colA,colB].map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(x=>bullet(x)):[new Paragraph({children:[]})]}))})]}));}
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
     kids.push(p(run(A.title,{bold:true,size:30,color:PURPLE}),{spacing:{before:320,after:120},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
