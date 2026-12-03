@@ -795,14 +795,14 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="m"?"<i>Attention · Item + Action</i>, <i>Information · Who (unknown animal sound)</i>":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are not mastered yet, so they are left out.</p><div id="'+k+'-pasteprev"></div><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are not mastered yet, so they are left out.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean);}
 function pasteSkillName(A,id){return A.titlePrefix(id)+(A.chip[id]||A.PK[id].label);}
 function renderPastePrev(A){
   const k=A.k,rows=pasteRows(A),el=$(k+"-pasteprev");if(!el)return;
   if(!rows.length){el.innerHTML="";$(k+"-pasteadd").disabled=true;return;}
   const ok=rows.filter(r=>r.id).length;
-  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+' lines will be added'+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li><span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(A,r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>'+': '+esc(r.ex)+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+'</li>').join("")+'</ul>';
+  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(A.pasted?' lines added':' lines will be added')+(ok<rows.length?' · lines marked ✗ need ticking by hand':'')+'</p><ul class="pastelist">'+rows.map(r=>r.id?'<li>'+(A.pasted?'<b style="color:var(--ok)">✓</b> ':'')+'<span class="pl">'+esc(r.line)+'</span> → <b>'+esc(pasteSkillName(A,r.id))+(r.sub?' ('+esc(r.sub.join(", "))+')':'')+'</b>'+': '+esc(r.ex)+'</li>':'<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+'</li>').join("")+'</ul>';
   $(k+"-pasteadd").disabled=!ok;
 }
 function pasteApply(A){
@@ -812,8 +812,8 @@ function pasteApply(A){
     const cur=(L.ex||"").trim(),have=cur.toLowerCase().split(/\s*,\s*/);if(r.ex&&have.indexOf(r.ex.toLowerCase())<0)L.ex=cur?cur+", "+r.ex:r.ex;
     n++;skills.add(r.id);});
   save();renderProg(A);
-  $(k+"-pastein").value=left.join("\n");renderPastePrev(A);
-  $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?" was":"s were")+" not added and "+(left.length===1?"is":"are")+" still in the box (see ✗ above).":" Check them below.");
+  A.pasted=true;renderPastePrev(A);
+  $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?" was":"s were")+" not added (see ✗ above): tick "+(left.length===1?"it":"those")+" by hand if needed.":" Check them below.");
 }
 // Tacting: goal/category + target
 function pasteCleanT(t){t=(t||"").replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(t))t=t.slice(1,-1).trim();t=t.replace(/\(\s+/g,"(").replace(/\s+\)/g,")").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g,": ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/\s*,\s*/g,", ").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
@@ -892,6 +892,7 @@ document.addEventListener("click",e=>{
   if(d.cs){const c=C();if(!c.str[d.cs]&&careStrCount()>=4){const m=$("care-strmsg");m.textContent="You can tick up to 4. Untick one first.";m.hidden=false;return;}c.str[d.cs]=!c.str[d.cs];$("care-strmsg").hidden=true;save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
   if(t.id==="care-reset"){delete C().edit;save();$("care-ta").value=careNote();renderCarePrev();return;}
   if(d.padd){pasteApply(AR[d.padd]);return;}
+  if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
   if(d.addgoal){const A=AR[d.addgoal],X=D(A);if(X.goals.length<8){X.goals.push("");save();renderGoals(A);refocus('[data-g="'+A.k+'|'+(X.goals.length-1)+'"]');}return;}
@@ -902,7 +903,7 @@ document.addEventListener("input",e=>{
   if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
-  if(d.pin){renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
+  if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
   if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
