@@ -783,7 +783,7 @@ function statusBullets(A,lk){
       const key=name;if(seenPn.has(key)){const it=items.find(i=>i.name===key);ex.forEach(e=>{if(it.ex.length<3&&!it.ex.includes(e))it.ex.push(e);});return;}
       seenPn.add(key);items.push({name,ex});});
     if(!items.length)return;
-    const text=/Information$/.test(g[0])?joinList(items.map(i=>i.name))+(()=>{const e=items.flatMap(i=>i.ex).slice(0,3);return e.length?" (e.g. "+e.join(", ")+")":"";})()
+    const text=/Information$/.test(g[0])?joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex[0]+")":"")))
       :joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex.join(", ")+")":"")));
     out.push({lead:pro(fr.lead[g[0]]||g[0]),text});
   });
