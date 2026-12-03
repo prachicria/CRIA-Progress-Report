@@ -983,7 +983,7 @@ function done(ok,m){const s=$("status");s.textContent=m;s.className="status "+(o
 
 function period(){return MONTHS[F.ps]+" – "+MONTHS[F.pe];}
 function chosenAreas(){return AREAS.filter(([k])=>F.ar[k]).map(x=>x[1]);}
-function freq(){const d=DAYS.filter(x=>F.days[x[0]]);if(!d.length)return "";const n=d.length;return d.map(x=>x[1]).join(", ")+"  ·  "+F.hrs+" hour"+(F.hrs===1?"":"s")+" per day ("+n+" day"+(n===1?"":"s")+", "+(n*F.hrs)+" hours a week)";}
+function freq(){const d=DAYS.filter(x=>F.days[x[0]]);if(!d.length)return "";const n=d.length,h=+F.hrs,hs=x=>x+" hr"+(x===1?"":"s");return d.map(x=>x[1]).join(", ")+" \u00b7 "+hs(h)+"/day ("+hs(n*h)+"/week)";}
 function startDate(){return F.sm!==""&&F.sy!==""?MN[+F.sm]+" "+F.sy:"";}
 function therapists(){return [F.ther,F.t2,F.t3].map(x=>(x||"").trim()).filter(Boolean);}
 function exTxt(x){x=(x||"").trim().replace(/[.\s]+$/,"");return x?" (e.g. "+x+")":"";}
@@ -1062,13 +1062,14 @@ function buildDocx(){
   const borders={top:border,bottom:border,left:border,right:border};
   const cell=(t,o)=>new TableCell(Object.assign({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({children:[run(t||"",o&&o.run)]})]},o&&o.cell||{}));
   const lab=(t)=>cell(t,{run:{bold:true}});
-  const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[2100,2600,2000,2900],rows:[
-    new TableRow({children:[new TableCell({borders,columnSpan:4,shading:{type:ShadingType.CLEAR,fill:"F0E9F8",color:"auto"},margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:26,color:PURPLE})]})]})]}),
-    new TableRow({children:[lab("Child Name"),cell(F.child),lab("Age"),cell(F.age?F.age+" years":"")]}),
-    new TableRow({children:[lab("Gender"),cell(F.gender),lab("Reporting Period"),cell(period())]}),
-    new TableRow({children:[lab(therapists().length>1?"Therapists":"Therapist"),cell(therapists().join(", ")),lab("Supervisor"),cell(F.sup.trim()||"None")]}),
-    new TableRow({children:[lab("Therapy Setting"),cell(F.setting),lab("Therapy Start Date"),cell(startDate())]}),
-    new TableRow({children:[lab("Session Frequency"),cell(freq(),{cell:{columnSpan:3}})]})
+  // compact details table: 3 label/value pairs per row
+  const dcell=(t,b)=>new TableCell({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:35,bottom:35,left:90,right:90},shading:b?{type:ShadingType.CLEAR,fill:"F7F8FA",color:"auto"}:undefined,children:[new Paragraph({spacing:{after:0},children:[run(t||"",b?{bold:true,size:19}:{size:19})]})]});
+  const pair=(l,v)=>[dcell(l,true),dcell(v,false)];
+  const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1750,2850,1900,2750,1800,4250],rows:[
+    new TableRow({children:[new TableCell({borders,columnSpan:6,shading:{type:ShadingType.CLEAR,fill:"F0E9F8",color:"auto"},margins:{top:50,bottom:50,left:90,right:90},children:[new Paragraph({spacing:{after:0},alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:26,color:PURPLE})]})]})]}),
+    new TableRow({children:[...pair("Child Name",F.child),...pair("Age",F.age?F.age+" years":""),...pair("Gender",F.gender)]}),
+    new TableRow({children:[...pair("Reporting Period",period()),...pair("Therapy Start Date",startDate()),...pair("Therapy Setting",F.setting)]}),
+    new TableRow({children:[...pair(therapists().length>1?"Therapists":"Therapist",therapists().join(", ")),...pair("Supervisor",F.sup.trim()||"None"),...pair("Session Frequency",freq())]})
   ]});
   const bullet=t=>p(run(t),{bullet:{level:0},spacing:{after:60}});
   const num=t=>p(run(t),{numbering:{reference:"goals",level:0},spacing:{after:60}});
