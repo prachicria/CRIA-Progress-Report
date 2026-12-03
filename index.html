@@ -1055,7 +1055,7 @@ function buildDocx(){
   const D=window.docx;
   const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink,PageOrientation}=D;
   const INK="1D2233",BLUE="1A7EC2",PURPLE="7B4BB0",GREY="5B6275",LINE="B4BAC8";
-  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Times New Roman",size:21,color:INK},o||{}));
+  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Calibri",size:21,color:INK},o||{}));
   const p=(children,o)=>new Paragraph(Object.assign({children:Array.isArray(children)?children:[children],spacing:{after:80}},o||{}));
   const h=(t,size,color,o)=>p(run(t,{bold:true,size:size||24,color:color||INK}),Object.assign({spacing:{before:240,after:100}},o||{}));
   const border={style:BorderStyle.SINGLE,size:4,color:LINE};
@@ -1078,7 +1078,7 @@ function buildDocx(){
   kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1500,9700,4000],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[
     new TableRow({children:[
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({children:[new ImageRun({data:logoBytes(),transformation:{width:72,height:40}})]})]}),
-      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:120,right:0},children:[new Paragraph({spacing:{after:0},children:[run("Progress Report",{size:28,color:INK})]}),new Paragraph({spacing:{after:0},children:[run(period(),{size:18,color:GREY})]})]}),
+      new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:120,right:0},children:[new Paragraph({spacing:{after:0},children:[run("Progress Report",{size:28,color:INK})]})]}),
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[
         rp([run("Shahpur Jat, New Delhi 110049",{size:18,color:GREY})]),
         rp([new ExternalHyperlink({link:"https://www.criafoundation.org/",children:[run("www.criafoundation.org",{size:18,color:PURPLE})]})])
