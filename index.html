@@ -1053,7 +1053,7 @@ $("dlw").addEventListener("click",async()=>{
 
 function buildDocx(){
   const D=window.docx;
-  const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink}=D;
+  const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink,PageOrientation}=D;
   const INK="1D2233",BLUE="1A7EC2",PURPLE="7B4BB0",GREY="5B6275",LINE="B4BAC8";
   const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Calibri",size:21,color:INK},o||{}));
   const p=(children,o)=>new Paragraph(Object.assign({children:Array.isArray(children)?children:[children],spacing:{after:80}},o||{}));
@@ -1116,7 +1116,7 @@ function buildDocx(){
   kids.push(p(run("CRIA  ·  Inspiration. Hope. Respecting Neurodiversity.",{size:16,color:"8C8C8C",italics:true}),{alignment:AlignmentType.CENTER,spacing:{before:400}}));
   const doc=new Document({
     numbering:{config:[{reference:"goals",levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:540,hanging:360}}}}]}]},
-    sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},children:kids}]
+    sections:[{properties:{page:{size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},children:kids}]
   });
   return Packer.toBlob(doc);
 }
