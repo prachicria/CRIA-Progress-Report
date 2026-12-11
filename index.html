@@ -830,7 +830,8 @@ function shortEx(ex,id,k){
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
   const parts=[];let depth=0,cur="";
-  for(const ch of ex){if(ch==="(")depth++;if(ch===")")depth=Math.max(0,depth-1);if((ch===","||ch===";")&&depth===0){parts.push(cur);cur="";}else cur+=ch;}
+  const semi=/;/.test(ex);
+  for(const ch of ex){if(ch==="(")depth++;if(ch===")")depth=Math.max(0,depth-1);if((semi?ch===";":(ch===","||ch===";"))&&depth===0){parts.push(cur);cur="";}else cur+=ch;}
   parts.push(cur);
   const out=[],seen=new Set(),WH=/^(who|what|where|which|when|how|why)\b/i;let swallow=false;
   parts.forEach(x=>{
@@ -862,7 +863,7 @@ function statusBullets(A,lk){
       seenPn.add(key);items.push({name,ex});});
     if(!items.length)return;
     const text=/Information$/.test(g[0])?joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex[0]+")":"")))
-      :joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex.join(", ")+")":"")));
+      :joinList(items.map(i=>i.name+(i.ex.length?" ("+i.ex.join(i.ex.some(x=>/,/.test(x))?"; ":", ")+")":"")));
     out.push({lead:pro(fr.lead[g[0]]||g[0]),text});
   });
   const oth=X.oth.map((o,i)=>{if(!has((o.name||"").trim()))return null;O(A,i);if(!o[lk].on)return null;const nm=o.name.trim(),ex=shortEx(o[lk].ex,null,A.k);return (/^[A-Z][a-z]/.test(nm)?nm[0].toLowerCase()+nm.slice(1):nm)+(ex.length?" ("+ex.join(", ")+")":"");}).filter(Boolean);
@@ -918,7 +919,11 @@ function sheetRowOf(A,line){
   if(cols.length>=2&&cols.some(c=>/^goal$/i.test(c.trim())))return {skip:true};   // header row
   if(/^example/i.test((cols[0]||"").trim()))return {skip:true};
   const progs=AL.flatMap(X=>X.groups.map(g=>normG(g[0])));
-  const pi=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim())&&progs.indexOf(normG(c))>=0);
+  let pi=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim())&&progs.indexOf(normG(c))>=0);
+  if(pi<0){const q=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim()));   // older program name, known goal
+    const ar=q>=0?AL.find(X=>new RegExp("^"+(X.k==="m"?"mand":X.k==="t"?"tact":"imitation"),"i").test(cols[q].trim())):null;
+    if(ar&&cols[q+1]&&GMAP[ar.k]===undefined)goalId(ar,"");
+    if(ar&&cols[q+1]&&GMAP[ar.k][normG(cols[q+1])])pi=q;}
   if(pi>=0&&cols.length>=pi+2)return {row:pasteSheetRow(A,line.trim(),cols,pi)};
   return null;
 }
@@ -971,14 +976,18 @@ function renderPastePrev(A){
     return '<li class="bad"><span class="pl">'+esc(r.line)+'</span> ✗ '+esc(r.why||"not sure where this goes")+pasteFixSelect(A,r,idx)+'</li>';}).join("")+'</ul>';
   $(k+"-pasteadd").disabled=!ok;
 }
+// add one target to a Mastered box; use ";" between targets once any target has its own comma
+function addTarget(cur,t){cur=(cur||"").trim();if(!t)return cur;if(!cur)return t;   // pasted targets are kept whole, separated by ";"
+  const list=cur.split(/\s*;\s*/).concat(cur.split(/\s*[;,]\s*/)).map(x=>x.toLowerCase());
+  return list.indexOf(t.toLowerCase())>=0?cur:cur+"; "+t;}
 function pasteApply(A){
   const k=A.k,def="own",rows=pasteRows(A),left=[];let n=0;const skills=new Set();
   rows.forEach(r=>{if(r.skipped)return;if(!r.id){left.push(r.line);return;}
     if(r.id==="__oth"){const X=D(A);let i=X.oth.findIndex(o=>!has((o.name||"").trim())||normG(o.name)===normG(r.othName));if(i<0){X.oth.push({});i=X.oth.length-1;}
-      const o=O(A,i);if(!has((o.name||"").trim()))o.name=r.othName;o.own.on=true;const cur=(o.own.ex||"").trim();if(r.ex&&cur.toLowerCase().split(/\s*,\s*/).indexOf(r.ex.toLowerCase())<0)o.own.ex=cur?cur+", "+r.ex:r.ex;n++;skills.add("o"+i);return;}
+      const o=O(A,i);if(!has((o.name||"").trim()))o.name=r.othName;o.own.on=true;o.own.ex=addTarget(o.own.ex,r.ex);n++;skills.add("o"+i);return;}
     const s=P(A,r.id);s.on=true;const L=s[def];L.on=true;if(r.prompt&&r.ex&&!/prompt/i.test(r.ex))r.ex+=" (with prompt)";
     if(r.sub){L.sub=L.sub||{};r.sub.forEach(x=>L.sub[x]=true);}
-    const cur=(L.ex||"").trim(),have=cur.toLowerCase().split(/\s*,\s*/);if(r.ex&&have.indexOf(r.ex.toLowerCase())<0)L.ex=cur?cur+", "+r.ex:r.ex;
+    L.ex=addTarget(L.ex,r.ex);
     n++;skills.add(r.id);});
   save();renderProg(A);
   A.pasted=true;renderPastePrev(A);
