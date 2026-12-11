@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -364,13 +364,14 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
   if(!F.m||!F.m.p)F.m=blankM();
   if(!F.t||!F.t.p)F.t=blankM();
   if(!F.i||!F.i.p)F.i=blankM();
+  if(!F.v||!F.v.p)F.v=blankM();
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
   if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
@@ -630,6 +631,70 @@ const IGEN={
   i_vo2:["copy words","name things in play and pause for {him} to say the word"],
   i_vo3:["copy short phrases","use short phrases in routines, like \"bye bye\", and pause for {him} to copy"]
 };
+const VPROG=[
+  ["v_song","Song fill-ins","Twinkle twinkle little… star",null,()=>"fills in words of songs"],
+  ["v_animal","Animal sound fill-ins","A cow says… moo",null,()=>"fills in animal sounds"],
+  ["v_fun","Fun fill-ins","Ready, set… go!  1, 2… 3",null,()=>"fills in fun phrases"],
+  ["v_assoc","Associated words","shoes and… socks",null,()=>"completes word pairs"],
+  ["v_pinfo","Personal information","name, age, school",null,()=>"answers personal questions"],
+  ["v_itemplace","Items (given place)","\"What do you see in the park?\": swing, slide",null,()=>"says what is found in a place"],
+  ["v_placeitem","Place (given item)","\"Where do you see a bed?\": bedroom",null,()=>"says where things are found"],
+  ["v_2rel","2-related answers","\"You play on…\": swing, slide",null,()=>"gives two answers to one question"],
+  ["v_else","What else (multiple answers)","\"What else do we eat with?\"",null,()=>"gives another answer when asked what else"],
+  ["v_opp","Opposites","big and… small",null,()=>"says opposites"],
+  ["v_wh","Simple WH (who/where)","\"Who brings milk?\", \"Where is papa?\"",null,()=>"answers simple who/where questions"],
+  ["v_itemfunc","Item (given function)","\"What do we write with?\": pen",null,()=>"names things from what they do"],
+  ["v_funcitem","Function (given item)","\"What do we do with a spoon?\": eat",null,()=>"says what things are used for"],
+  ["v_itemfeat","Item (given feature)","\"What has wheels?\": car",null,()=>"names things from clues"],
+  ["v_featitem","Feature (given item)","phone: camera, screen, buttons",null,()=>"says features and parts of things"],
+  ["v_persfunc","Person (given function)","\"Who stitches clothes?\": tailor",null,()=>"names people from what they do"],
+  ["v_funcpers","Function (given person)","\"What does an electrician do?\"",null,()=>"says what people do"],
+  ["v_catitem","Category (given item)","apple is a… fruit",null,()=>"names the group a thing belongs to"],
+  ["v_itemcat","Items (given category)","\"Tell me some animals\"",null,()=>"names things in a group"],
+  ["v_seq","Routine sequences","brushing teeth: first, next, last",null,()=>"talks through the steps of routines"],
+  ["v_past","Past events","\"What did you eat?\", \"Where did you go?\"",null,()=>"answers questions about past events"],
+  ["v_multi","Multi-part questions","\"What is red and we eat it?\"",null,()=>"answers questions with two clues"],
+  ["v_whyhow","Why/how questions","\"Why do we wear a raincoat?\"",null,()=>"answers why and how questions"],
+  ["v_conv","Conversation (back-and-forth)","3–4 turns on one topic",null,()=>"takes part in back-and-forth conversation"],
+  ["v_story","Story recall","answers questions about a short story",null,()=>"answers questions about a story"],
+  ["v_skip","Skip counting","5, 10, 15… 60",null,()=>"skip counts"],
+  ["v_clock","Clock/time","o'clock, half past",null,()=>"answers clock and time questions"],
+  ["v_days","Days & months","\"What comes after Monday?\"",null,()=>"answers questions about days and months"],
+  ["v_count","Rote counting","1 to 20",null,()=>"counts by rote"]
+];
+const VGROUPS=[["Intraverbal - Basic",["v_song","v_animal","v_fun","v_assoc","v_pinfo"]],["Intraverbal - Intermediate",["v_itemplace","v_placeitem","v_2rel","v_else","v_opp","v_wh"]],["Intraverbal - FFC",["v_itemfunc","v_funcitem","v_itemfeat","v_featitem","v_persfunc","v_funcpers","v_catitem","v_itemcat"]],["Intraverbal - Advanced",["v_seq","v_past","v_multi","v_whyhow","v_conv","v_story"]],["Intraverbal - Other",["v_skip","v_clock","v_days","v_count"]]];
+const VCHIP={v_song:"Song Fill-ins",v_animal:"Animal Sound Fill-ins",v_fun:"Fun Fill-ins",v_assoc:"Associated Words",v_pinfo:"Personal Information",v_itemplace:"Items (Given Place)",v_placeitem:"Place (Given Item)",v_2rel:"2-Related Answers",v_else:"What Else (Multiple Answers)",v_opp:"Opposites",v_wh:"Simple WH (Who/Where)",v_itemfunc:"Item (Given Function)",v_funcitem:"Function (Given Item)",v_itemfeat:"Item (Given Feature)",v_featitem:"Feature (Given Item)",v_persfunc:"Person (Given Function)",v_funcpers:"Function (Given Person)",v_catitem:"Category (Given Item)",v_itemcat:"Items (Given Category)",v_seq:"Routine Sequences",v_past:"Past Events",v_multi:"Multi-part Questions",v_whyhow:"Why/How Questions",v_conv:"Conversation (Back-and-forth)",v_story:"Story Recall",v_skip:"Skip Counting",v_clock:"Clock/Time",v_days:"Days & Months",v_count:"Rote Counting"};
+const VGEN={
+  v_song:["fill in words of songs","sing favourite rhymes and pause for {him} to finish the line"],
+  v_animal:["fill in animal sounds","say \"A cow says…\" and wait for {him} to answer"],
+  v_fun:["finish fun phrases","say \"Ready, set…\" before a jump or race and wait for \"go!\""],
+  v_assoc:["complete word pairs","say \"Shoes and…\" while dressing and wait for {him} to finish"],
+  v_pinfo:["answer personal questions","ask {his} name, age and school when meeting family and friends"],
+  v_itemplace:["say what is found in a place","on outings, ask \"What do we see in the park?\""],
+  v_placeitem:["say where things are found","ask \"Where do we see a bed?\" or \"Where do we keep the soap?\""],
+  v_2rel:["give two answers to one question","ask \"What can we play on in the park?\" and wait for two answers"],
+  v_else:["give more answers","after {he} answers, ask \"What else?\""],
+  v_opp:["say opposites","play a quick game: \"Big and…\", \"Hot and…\""],
+  v_wh:["answer simple questions","ask \"Who is at the door?\" or \"Where is papa?\" in daily routines"],
+  v_itemfunc:["name things from what they do","ask \"What do we write with?\" or \"What do we use in the rain?\" without showing the item"],
+  v_funcitem:["say what things are used for","ask \"What do we do with a spoon?\" at meals"],
+  v_itemfeat:["guess things from clues","play a guessing game: \"It has wheels and a horn. What is it?\""],
+  v_featitem:["talk about parts and features","ask \"What does a phone have?\" while using it"],
+  v_persfunc:["name people from what they do","ask \"Who stitches clothes?\" or \"Who fixes the lights?\""],
+  v_funcpers:["say what people do","after meeting a guard or doctor, ask \"What does a doctor do?\""],
+  v_catitem:["name the group a thing belongs to","while shopping, ask \"Is an apple a fruit or an animal?\""],
+  v_itemcat:["name things in a group","take turns naming animals or fruits on car rides"],
+  v_seq:["talk through daily routines","while brushing teeth, ask \"What do we do first? What next?\""],
+  v_past:["talk about what happened","after school or an outing, ask \"What did you eat? Where did you go?\""],
+  v_multi:["answer questions with two clues","ask \"What is yellow and we eat it?\""],
+  v_whyhow:["answer why and how questions","when it rains, ask \"Why do we need an umbrella?\""],
+  v_conv:["have short conversations","chat about {his} day and wait for {him} to reply before you speak again"],
+  v_story:["answer questions about stories","after a short story, ask who, what and where questions"],
+  v_skip:["skip count","count stairs or coins in 2s, 5s or 10s together"],
+  v_clock:["talk about time","ask \"What time is it?\" at meal and bed times"],
+  v_days:["talk about days and months","ask \"What day is today? What comes after Monday?\""],
+  v_count:["count","count stairs, toys or claps together"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -651,9 +716,17 @@ const AR={
      q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
      titlePrefix:()=>"",
      noteWhen:"play, songs and daily routines",
-     noteEnd:"when {he} copies you on {his} own, smile, cheer and copy {him} back. Let {him} practise with family, friends and new people too."}
+     noteEnd:"when {he} copies you on {his} own, smile, cheer and copy {him} back. Let {him} practise with family, friends and new people too."},
+  v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"meals, car rides and bedtime",
+     noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.m,AR.t,AR.i];
+const AL=[AR.m,AR.t,AR.i,AR.v];
+AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";
+const AREA_RX=/^(mand|tact|imitation|intraverbal)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal)\s*-\s*\S/i;
+function areaOfName(n){return AL.find(X=>new RegExp("^"+X.pre,"i").test((n||"").trim()))||null;}
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
 function sid(A,id){return A.k+"-"+id;}
@@ -726,7 +799,7 @@ function genNote(A){
 const GI="To practice mastered skills at home, you can:";
 function renderNote(A){
   const k=A.k,gx=$(k+"-genx");if(!gx)return;const X=D(A),ids=genSkills(A),off=X.gx||{};
-  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home Examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section 2 is marked <b>Mastered (on own)</b>.</p>';
+  gx.innerHTML=ids.length?'<p class="gl" style="margin:0 0 6px">Home Examples <span class="ph" style="display:inline">(the first 2 ticked are used)</span></p>'+ids.map(id=>'<div class="sk'+(off[id]?'':' on')+'"><div class="skh"><button type="button" class="tick" data-gx="'+k+'|'+id+'" aria-pressed="'+!off[id]+'"><span class="cb" aria-hidden="true">✓</span><span><span class="ph" style="display:block">'+esc(A.titlePrefix(id)+A.PK[id].label)+'</span>'+esc(cap(pro(A.gen[id][1])))+'</span></button></div></div>').join(""):'<p class="hint" style="font-style:italic">None yet. This note is written once a skill in section '+(A.q1groups.length?2:1)+' is marked <b>Mastered (on own)</b>.</p>';
   const t=genNote(A),ed=typeof X.genEdit==="string",ta=$(k+"-genta");
   if(ed&&X.genEdit.indexOf(GI)===0)X.genEdit=X.genEdit.slice(GI.length).replace(/^\s+/,"");
   $(k+"-genprev").hidden=!t&&!ed;
@@ -806,6 +879,11 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  v:{lead:{"Intraverbal - Basic":"Fill in familiar words","Intraverbal - Intermediate":"Answer questions about places and everyday things","Intraverbal - FFC":"Answer questions about features, functions and categories","Intraverbal - Advanced":"Answer more complex questions","Intraverbal - Other":"Answer counting and time questions"},
+     pn:{v_song:"songs",v_animal:"animal sounds",v_fun:"fun phrases",v_assoc:"words that go together",v_pinfo:"personal questions (name, age)",v_itemplace:"what is found in a place",v_placeitem:"where things are found",v_2rel:"two answers to one question",v_else:"another answer when asked \u201cwhat else?\u201d",v_opp:"opposites",v_wh:"simple who/where questions",
+         v_itemfunc:"naming things from what they do",v_funcitem:"what things are used for",v_itemfeat:"naming things from clues",v_featitem:"features and parts of things",v_persfunc:"naming people from what they do",v_funcpers:"what people do",v_catitem:"the group a thing belongs to",v_itemcat:"things in a group",
+         v_seq:"steps of daily routines",v_past:"what {he} did earlier",v_multi:"questions with two clues",v_whyhow:"why and how questions",v_conv:"back-and-forth conversation",v_story:"questions about a short story",v_skip:"skip counting",v_clock:"telling time",v_days:"days and months",v_count:"counting"},
+     pnf:{},noEx:["v_pinfo"]},
   i:{lead:{"Imitation - Gross Motor":"Copy body movements","Imitation - Fine Motor":"Copy hand and finger movements","Imitation - Oral Motor":"Copy mouth and face movements","Imitation - Play":"Copy play actions","Imitation - Vocal":"Copy sounds and words"},
      pn:{i_gm1:"single actions",i_gm2:"cross-body and two-hand movements",i_gm3:"animal actions",i_gm4:"2-step movements after a short wait",i_gm5:"new movements without being told",i_fm1:"single hand actions",i_fm2:"finger and thumb patterns",i_fm3:"2-step hand actions after a short wait",i_fm4:"3-step hand actions after a short wait",i_om1:"single mouth movements",i_om2:"movements around the face",i_om3:"2-step mouth movements after a short wait",i_pl1:"actions with toys",i_pl2:"play chains",i_pl3:"pretend play sequences",i_vo1:"sounds",i_vo2:"words",i_vo3:"phrases"},
      pnf:{},noEx:["i_gm4","i_gm5","i_fm3","i_fm4","i_om3"]},
@@ -825,8 +903,26 @@ const FR={
          absurd:"spotting what is wrong or missing",negation:"finding the odd one out",clock:"telling time",zones:"emotional zones",feelings:"how {his} body feels"},
      pnf:{},noEx:["flex","yesno","picture","absurd","negation","fluency","naming5"]}
 };
+// Intraverbal examples: keep each target whole, show questions in quotes, e.g. “What do you see in the park?” – swing, slide
+function vFmt(x){
+  x=(x||"").replace(/\s+/g," ").trim();if(!x)return "";
+  const wp=/\(\s*with\s*(\w+\s*)?prompts?\s*\)/i.test(x);x=x.replace(/\s*\(\s*with\s*(\w+\s*)?prompts?\s*\)\s*/ig," ").trim();
+  x=x.replace(/\s*(\.{2,}|…+)\s*/g,"\u2026 ").replace(/\s*,\s*/g,", ").replace(/\u2026 $/,"\u2026").trim();
+  const isQ=t=>/^(who|what|where|which|when|how|why|do|does|did|can|is|are|you|we|tell)\b/i.test(t)||/\?$/.test(t);
+  const capQ=t=>{t=t.replace(/[?\s]+$/,"").trim();t=t[0].toUpperCase()+t.slice(1);return "\u201c"+t+(/^(who|what|where|which|when|how|why|do|does|did|can|is|are)\b/i.test(t)?"?":"\u2026")+"\u201d";};
+  let out;const par=x.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  const m=x.match(/^(.*?\S)(?:\s+-\s*|\s*-\s+)(.*)$/);
+  if(par&&isQ(par[1]))out=capQ(par[1]+" "+par[2]);
+  else if(m){const a=m[1].trim(),b=m[2].trim();out=isQ(b)&&!isQ(a)?capQ(b)+" \u2013 "+a:isQ(a)?capQ(a)+" \u2013 "+b:a+": "+b;}
+  else out=isQ(x)?capQ(x):x;
+  return out+(wp?" (with prompt)":"");}
+function shortExV(ex){
+  if(!ex)return [];
+  const parts=(/;|\n/.test(ex)?ex.split(/\s*[;\n]\s*/):[ex]).map(vFmt).filter(x=>x&&x.length<=90);
+  return parts.filter((x,i)=>parts.findIndex(y=>y.toLowerCase()===x.toLowerCase())===i).slice(0,3);}
 // Turn a "Mastered" box into at most 3 short, clean examples
 function shortEx(ex,id,k){
+  if(k==="v")return shortExV(ex);
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
   const parts=[];let depth=0,cur="";
@@ -893,6 +989,7 @@ function goalId(A,goal,prog){
   if(prog){const pid=GMAP[A.k][normG(prog)+"|"+normG(goal)];if(pid)return pid;}
   const id=GMAP[A.k][normG(goal)];if(id)return id;
   if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
+  if(A.k==="v"){const r=pasteParseV(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="t"){const r=pasteParseT(goal+"\t"+goal);return r&&r.id||null;}   // older names: Function, Reverse Function, Community Helpers…
   return null;}
 function mGoalId(goal){return goalId(AR.m,goal);}
@@ -902,9 +999,9 @@ function mGoalId(goal){return goalId(AR.m,goal);}
 function pasteSheetRow(A,line,cols,pi){
   const prog=(cols[pi]||"").trim(),goal=(cols[pi+1]||"").trim(),tgt=(cols[pi+2]||"").trim();
   const month=((cols[pi+3]||"").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/i)||[""])[0];
-  const area=(pi>0&&/^(mand|tact|imitation)$/i.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
-  const mine=A.k==="m"?/^mand/i:A.k==="t"?/^tact/i:/^imitation/i;
-  if(!mine.test(area))return {line,id:null,why:area+" row: paste it in "+(/^tact/i.test(area)?"Tacting":/^imitation/i.test(area)?"Imitation":"Manding")};
+  const area=(pi>0&&AREA_RX.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
+  const AA=areaOfName(area);
+  if(AA!==A)return {line,id:null,why:area+" row: paste it in "+(AA?AA.short:"the right section")};
   const id=goalId(A,goal,prog);
   if(!id)return {line,id:null,why:goal?"goal \u201c"+goal+"\u201d is not on the website":"no goal"};
   if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report\u2019s period"};
@@ -919,9 +1016,9 @@ function sheetRowOf(A,line){
   if(cols.length>=2&&cols.some(c=>/^goal$/i.test(c.trim())))return {skip:true};   // header row
   if(/^example/i.test((cols[0]||"").trim()))return {skip:true};
   const progs=AL.flatMap(X=>X.groups.map(g=>normG(g[0])));
-  let pi=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim())&&progs.indexOf(normG(c))>=0);
-  if(pi<0){const q=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim()));   // older program name, known goal
-    const ar=q>=0?AL.find(X=>new RegExp("^"+(X.k==="m"?"mand":X.k==="t"?"tact":"imitation"),"i").test(cols[q].trim())):null;
+  let pi=cols.findIndex(c=>PROG_RX.test(c.trim())&&progs.indexOf(normG(c))>=0);
+  if(pi<0){const q=cols.findIndex(c=>PROG_RX.test(c.trim()));   // older program name, known goal
+    const ar=q>=0?areaOfName(cols[q]):null;
     if(ar&&cols[q+1]&&GMAP[ar.k]===undefined)goalId(ar,"");
     if(ar&&cols[q+1]&&GMAP[ar.k][normG(cols[q+1])])pi=q;}
   if(pi>=0&&cols.length>=pi+2)return {row:pasteSheetRow(A,line.trim(),cols,pi)};
@@ -948,14 +1045,14 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i>, <i>FMI · 3 step delay</i>":k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k==="m"||k==="t"||k==="i"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(k==="m"?"Mand":k==="t"?"Tact":"Imitation")+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+cap(A.pre)+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:A.k==="t"?pasteParseT:pasteParseI).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV}[A.k]).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
-    const progI=parts.findIndex(x=>/^(mand|tact|imitation)\s*-/i.test(x));
+    const progI=parts.findIndex(x=>PROG_RX.test(x));
     const rest=progI>=0?parts.slice(progI+1):parts;            // drop Area/Program columns if present
     const name=rest.length>1?rest[rest.length-2]:rest[0]||r.line, tgt=rest.length>1?rest[rest.length-1]:"";
     let ex=(r.ex||tgt||r.line).replace(/\s+/g," ").trim();if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
@@ -1019,6 +1116,53 @@ function pasteParseI(line){
     if(delay)return R("i_gm4");
     if(/brain gym|cross|one hand|other|both|two hand/.test(all))return R("i_gm2");
     return R("i_gm1");}
+  return {line,id:null};
+}
+// Intraverbal: older maintenance lines (category · target). Sorted by what the question asks (ABLLS-R style):
+// "What do we write with?" gives a function, so it is Item (Given Function), whatever the label says.
+function pasteParseV(line){
+  if(!pasteParseV.inner){pasteParseV.inner=true;try{const sr=sheetRowOf(AR.v,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParseV.inner=false;}}
+  const raw=line.replace(/\u00a0/g," ");if(!raw.trim())return null;
+  const parts=(raw.indexOf("\t")>=0?raw.split(/\t+/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  const cat=(parts[0]||"").replace(/\s+/g," "),tgt=parts.slice(1).filter(Boolean).join(" ").replace(/\s+/g," ");line=raw.trim();
+  const c=cat.toLowerCase(),t=tgt.toLowerCase(),all=c+" "+t;
+  const clean=x=>{x=(x||"").replace(/\s+/g," ").trim().replace(/[.\s]+$/,"");if(/\.{2,}/.test(x))x=x.replace(/\s*\.{2,}\s*/g,"\u2026");if(/^[A-Z][a-z]/.test(x))x=x[0].toLowerCase()+x.slice(1);return x;};
+  let ex=clean(tgt)||clean(cat);
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=(id,e)=>({line,id,ex:e===undefined?ex:e,prompt});
+  if(!c)return {line,id:null};
+  // goal/category words first
+  if(/skip/.test(c))return R("v_skip");
+  if(/clock|time/.test(c))return R("v_clock");
+  if(/day|month|week/.test(c))return R("v_days");
+  if(/count/.test(c))return R("v_count");
+  if(/song|rhyme/.test(c))return R("v_song");
+  if(/animal sound/.test(c))return R("v_animal");
+  if(/sequence|routine|brushing|steps/.test(c)||/^sequence$/.test(t))return R("v_seq",/^sequences?$/.test(t)?clean(cat):ex);
+  if(/personal|\bname\b|\bage\b/.test(c)&&!/function|place/.test(c))return R("v_pinfo");
+  if(/opposite/.test(c))return R("v_opp");
+  if(/conversation|chat/.test(c))return R("v_conv");
+  if(/story/.test(c))return R("v_story");
+  if(/past/.test(c))return R("v_past");
+  if(/why|how/.test(c))return R("v_whyhow");
+  if(/multi/.test(c))return R("v_multi");
+  if(/what else|multiple/.test(c))return R("v_else");
+  if(/2\s*related|two related|\b2\b.*related/.test(c))return R("v_2rel");
+  if(/associat|fill/.test(c))return R("v_assoc");
+  if(/categor|class/.test(c))return /given (item|set)|reverse/.test(c)?R("v_catitem"):R("v_itemcat");
+  // then what the question asks
+  if(/^what (does|do) (an? |the )?\w+( \w+)? do\b/.test(t))return R("v_funcpers");
+  if(/^who\b/.test(t))return /community|helper|person|people/.test(c)?R("v_persfunc"):R("v_wh");
+  if(/where do (you|we) see|where do (you|we) find|where do (you|we) keep/.test(t))return R("v_placeitem");
+  if(/what do (you|we) see in/.test(t))return R("v_itemplace");
+  if(/^what (do|does|can) (you|we) (\w+ )?(\w+ )?(with|in|on|from)\b|^what do (you|we) (drink|eat|wear|blow|ride|drive)\b/.test(t)&&!/what do (you|we) do with/.test(t))return R("v_itemfunc");
+  if(/what do (you|we) do with|what is (an? |the )?\w+ (used )?for/.test(t))return R("v_funcitem");
+  if(/feature|part/.test(c))return /reverse|given feature|\(r/.test(c)&&!/r-?t\)/.test(c)?R("v_itemfeat"):R("v_featitem");
+  if(/community|helper|person|people/.test(c))return /reverse/.test(c)?R("v_persfunc"):R("v_funcpers");
+  if(/place/.test(c))return /reverse/.test(c)?R("v_placeitem"):R("v_itemplace");
+  if(/where/.test(c))return R("v_placeitem");
+  if(/function/.test(c))return /reverse/.test(c)?R("v_itemfunc"):R("v_funcitem");
+  if(/\bwh\b|who|question/.test(c))return R("v_wh");
   return {line,id:null};
 }
 // Tacting: goal/category + target
