@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -364,12 +364,13 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
   if(!F.m||!F.m.p)F.m=blankM();
   if(!F.t||!F.t.p)F.t=blankM();
+  if(!F.i||!F.i.p)F.i=blankM();
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
   if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
@@ -587,6 +588,48 @@ const TGEN={
   novel:["name new pictures and items","show new books and toys and ask what they are"],
   general:["name things with new people and in new places","let {him} show and name things to grandparents and friends"]
 };
+const IPROG=[
+  ["i_gm1","Gross motor: single actions","clap, arms up, stomp feet",null,()=>"imitates single gross motor actions"],
+  ["i_gm2","Gross motor: cross-body / two-hand (Brain Gym)","touch knee cross, hand on head and tummy",null,()=>"imitates cross-body and two-hand movements"],
+  ["i_gm3","Gross motor: animal actions","hop like a frog, waddle like a duck",null,()=>"imitates animal actions"],
+  ["i_gm4","Gross motor: 2-step delay","2 actions, copied after a short wait",null,()=>"imitates 2-step gross motor actions after a delay"],
+  ["i_gm5","Gross motor: novel movements (without being told)","copies new movements without \"do this\"",null,()=>"imitates new movements without being told to"],
+  ["i_fm1","Fine motor: single actions","thumbs up, wiggle fingers",null,()=>"imitates single fine motor actions"],
+  ["i_fm2","Fine motor: finger & thumb patterns","thumb, finger tapping on table",null,()=>"imitates finger and thumb patterns"],
+  ["i_fm3","Fine motor: 2-step delay","2 hand actions, copied after a short wait",null,()=>"imitates 2-step fine motor actions after a delay"],
+  ["i_fm4","Fine motor: 3-step delay","3 hand actions, copied after a short wait",null,()=>"imitates 3-step fine motor actions after a delay"],
+  ["i_om1","Oral motor: single actions","open mouth, stick out tongue, blow",null,()=>"imitates single oral motor actions"],
+  ["i_om2","Oral motor: around face (OMI + FMI)","finger on lips, puff cheeks",null,()=>"imitates movements around the face"],
+  ["i_om3","Oral motor: 2-step delay","2 mouth actions, copied after a short wait",null,()=>"imitates 2-step oral motor actions after a delay"],
+  ["i_pl1","Play: actions with objects","roll a car, bang a drum, feed a doll",null,()=>"imitates actions with objects"],
+  ["i_pl2","Play: play chains","rolly-polly, stomp feet, jump, kick",null,()=>"imitates play chains"],
+  ["i_pl3","Play: pretend play sequences","clap, stomp, jump, turn around",null,()=>"imitates pretend play sequences"],
+  ["i_vo1","Vocal: sounds","ba, ma, animal sounds",null,()=>"imitates sounds"],
+  ["i_vo2","Vocal: words","ball, mumma, more",null,()=>"imitates words"],
+  ["i_vo3","Vocal: phrases","\"want juice\", \"bye bye\"",null,()=>"imitates phrases"]
+];
+const IGROUPS=[["Imitation - Gross Motor",["i_gm1","i_gm2","i_gm3","i_gm4","i_gm5"]],["Imitation - Fine Motor",["i_fm1","i_fm2","i_fm3","i_fm4"]],["Imitation - Oral Motor",["i_om1","i_om2","i_om3"]],["Imitation - Play",["i_pl1","i_pl2","i_pl3"]],["Imitation - Vocal",["i_vo1","i_vo2","i_vo3"]]];
+const ICHIP={i_gm1:"Single Actions",i_gm2:"Cross-Body/Two-Hand (Brain Gym)",i_gm3:"Animal Actions",i_gm4:"2-Step Delay",i_gm5:"Novel Movements (without being told)",i_fm1:"Single Actions",i_fm2:"Finger & Thumb Patterns",i_fm3:"2-Step Delay",i_fm4:"3-Step Delay",i_om1:"Single Actions",i_om2:"Around Face (OMI + FMI)",i_om3:"2-Step Delay",i_pl1:"Actions with Objects",i_pl2:"Play Chains",i_pl3:"Pretend Play Sequences",i_vo1:"Sounds",i_vo2:"Words",i_vo3:"Phrases"};
+const IGEN={
+  i_gm1:["copy your movements","play \"Copy me\" with claps, stomps and arms up"],
+  i_gm2:["copy cross-body and two-hand movements","do Brain Gym moves together, like touching the opposite knee"],
+  i_gm3:["copy animal actions","play animal walks: hop like a frog, flap like a bird"],
+  i_gm4:["remember and copy two movements","show two moves, count to three, then let {him} copy them"],
+  i_gm5:["copy new movements without being told","do a new action during play and see if {he} joins in"],
+  i_fm1:["copy hand actions","sing finger songs and copy hand actions together"],
+  i_fm2:["copy finger and thumb patterns","tap a simple finger pattern on the table and take turns"],
+  i_fm3:["remember and copy two hand actions","show two hand actions, wait a moment, then let {him} copy"],
+  i_fm4:["remember and copy three hand actions","play a three-step hand game and take turns copying"],
+  i_om1:["copy mouth movements","make faces in the mirror together: blow, smile, stick out tongue"],
+  i_om2:["copy movements around the face","in front of a mirror, copy finger-on-lips and puffy cheeks"],
+  i_om3:["remember and copy two mouth movements","show two mouth movements, wait, then let {him} copy"],
+  i_pl1:["copy actions with toys","play side by side and copy each other with cars, drums and dolls"],
+  i_pl2:["copy short play chains","sing action songs with a chain of moves, like rolly-polly, stomp, jump"],
+  i_pl3:["copy pretend play steps","pretend to cook or have a tea party and copy each step"],
+  i_vo1:["copy sounds","copy animal and vehicle sounds in play"],
+  i_vo2:["copy words","name things in play and pause for {him} to say the word"],
+  i_vo3:["copy short phrases","use short phrases in routines, like \"bye bye\", and pause for {him} to copy"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -603,9 +646,14 @@ const AR={
      q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?(firstName()||"The child")+" currently labels mostly in "+joinList(ln)+".":"";},
      titlePrefix:()=>"",
      noteWhen:"play, book reading and outings",
-     noteEnd:"when {he} names things on {his} own, respond with interest and praise {him}. Let {him} practise with family, friends and new people too."}
+     noteEnd:"when {he} names things on {his} own, respond with interest and praise {him}. Let {him} practise with family, friends and new people too."},
+  i:{k:"i",sec:"s-imit",paste:"imitation targets",behav:[],title:"Imitation (Motor & Vocal)",short:"Imitation",required:false,prog:IPROG,groups:IGROUPS,chip:ICHIP,gen:IGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"play, songs and daily routines",
+     noteEnd:"when {he} copies you on {his} own, smile, cheer and copy {him} back. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.m,AR.t];
+const AL=[AR.m,AR.t,AR.i];
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
 function sid(A,id){return A.k+"-"+id;}
@@ -615,15 +663,16 @@ const subsOk=(A,id,L)=>!A.PK[id].subs||Object.values(L.sub||{}).some(Boolean);
 function skillCount(A){const X=D(A);return A.prog.filter(p=>X.p[p[0]]&&X.p[p[0]].on).length+X.oth.filter(o=>has((o.name||"").trim())).length;}
 function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=>Object.values(X[g]||{}).some(Boolean));}
 
-function areaHTML(A){const k=A.k;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
-  '<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>'+
-  '<section class="card"><h2>2. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill the child has <b>mastered (does independently)</b> this period. Then, under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered, targets written</span><span><b class="lg todo"></b>Not finished (targets missing)</span></div>'+(A.paste?pasteBox(A):'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+function areaHTML(A){const k=A.k,q=A.q1groups.length>0,n2=q?2:1,n3=q?3:2;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
+  (q?'<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>':'')+
+  '<section class="card"><h2>'+n2+'. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill the child has <b>mastered (does independently)</b> this period. Then, under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered, targets written</span><span><b class="lg todo"></b>Not finished (targets missing)</span></div>'+(A.paste?pasteBox(A):'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
   '<section class="card" hidden><h2>Future Goals</h2><p class="hint">Behaviours that occur <b>with support</b> are added here by themselves. Untick any you don\'t want. Add the child\'s next targets below.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
-  '<section class="card"><h2>3. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section 2. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
+  '<section class="card"><h2>'+n3+'. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section '+n2+'. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
   '<div id="'+k+'-genprev" hidden><div class="row2" style="margin:10px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" data-greset="'+k+'" id="'+k+'-genReset" hidden>Use suggested text</button></div>'+
   '<p class="genintro">To practice mastered skills at home, you can:</p><textarea class="genta" id="'+k+'-genta" data-genta="'+k+'" rows="9" maxlength="1500" aria-label="Note to parents"></textarea><p class="hint genhint" id="'+k+'-genhint"></p></div></section>';}
 
 function renderQ1(A){
+  if(!A.q1groups.length)return;
   $(A.k+"-q1h").textContent=A.q1(childName());
   const X=D(A);
   $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div><p class="gl">'+esc(lab)+'</p><div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
@@ -757,6 +806,9 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  i:{lead:{"Imitation - Gross Motor":"Copy body movements","Imitation - Fine Motor":"Copy hand and finger movements","Imitation - Oral Motor":"Copy mouth and face movements","Imitation - Play":"Copy play actions","Imitation - Vocal":"Copy sounds and words"},
+     pn:{i_gm1:"single actions",i_gm2:"cross-body and two-hand movements",i_gm3:"animal actions",i_gm4:"2-step movements after a short wait",i_gm5:"new movements without being told",i_fm1:"single hand actions",i_fm2:"finger and thumb patterns",i_fm3:"2-step hand actions after a short wait",i_fm4:"3-step hand actions after a short wait",i_om1:"single mouth movements",i_om2:"movements around the face",i_om3:"2-step mouth movements after a short wait",i_pl1:"actions with toys",i_pl2:"play chains",i_pl3:"pretend play sequences",i_vo1:"sounds",i_vo2:"words",i_vo3:"phrases"},
+     pnf:{},noEx:["i_gm4","i_gm5","i_fm3","i_fm4","i_om3"]},
   m:{lead:{"Requesting Behaviours":"Good requesting habits","Mand - Basic":"Ask for things","Mand - Advanced":"Use longer requests","Mand - Information":"Ask questions","Mand - Other":"Other requests"},
      pn:{calm:"waiting calmly without grabbing",eye:"looking at the person while asking",spont:"asking without being prompted",items:"items and activities",actions:"actions",attention:"attention",help:"help",brk:"a break or to stop",more:"\u201cmore\u201d",
          a2_nv:"noun + verb",a2_an:"attention + noun",a2_av:"attention + verb",a3_aan:"attention + describing word + noun",a3_anv:"attention + noun + verb",
@@ -832,11 +884,14 @@ function mGoalId(goal){
   return MGOAL[normG(goal)]||null;}
 function reportMonths(){return MONTHS.slice(F.ps,F.pe+1).map(m=>m.toLowerCase());}
 // Goal name from the sheet -> skill id, for either area
-const GALIAS={m:{itemsactivities:"items",items:"items",item:"items",itemactivities:"items",actions:"actions",helps:"help",breakstop:"brk",break:"brk",stop:"brk",peersnewpeople:"general",futureitemactivity:"future",dowillcandoes:"q_aux",docandoeswill:"q_aux"},t:{}};
+const GALIAS={i:{},m:{itemsactivities:"items",items:"items",item:"items",itemactivities:"items",actions:"actions",helps:"help",breakstop:"brk",break:"brk",stop:"brk",peersnewpeople:"general",futureitemactivity:"future",dowillcandoes:"q_aux",docandoeswill:"q_aux"},t:{}};
 const GMAP={};
-function goalId(A,goal){
-  if(!GMAP[A.k]){const g=GMAP[A.k]={};Object.entries(A.chip).forEach(([id,n])=>{g[normG(n)]=id;});Object.assign(g,GALIAS[A.k]);}
+function goalId(A,goal,prog){
+  if(!GMAP[A.k]){const g=GMAP[A.k]={};Object.entries(A.chip).forEach(([id,n])=>{g[normG(n)]=id;});Object.assign(g,GALIAS[A.k]);
+    A.groups.forEach(gr=>gr[1].forEach(id=>{g[normG(gr[0])+"|"+normG(A.chip[id])]=id;}));}   // same goal name in two programs (e.g. Single Actions)
+  if(prog){const pid=GMAP[A.k][normG(prog)+"|"+normG(goal)];if(pid)return pid;}
   const id=GMAP[A.k][normG(goal)];if(id)return id;
+  if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="t"){const r=pasteParseT(goal+"\t"+goal);return r&&r.id||null;}   // older names: Function, Reverse Function, Community Helpers…
   return null;}
 function mGoalId(goal){return goalId(AR.m,goal);}
@@ -846,10 +901,10 @@ function mGoalId(goal){return goalId(AR.m,goal);}
 function pasteSheetRow(A,line,cols,pi){
   const prog=(cols[pi]||"").trim(),goal=(cols[pi+1]||"").trim(),tgt=(cols[pi+2]||"").trim();
   const month=((cols[pi+3]||"").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/i)||[""])[0];
-  const area=(pi>0&&/^(mand|tact)$/i.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
-  const mine=A.k==="m"?/^mand/i:/^tact/i;
-  if(!mine.test(area))return {line,id:null,why:area+" row: paste it in "+(/^tact/i.test(area)?"Tacting":"Manding")};
-  const id=goalId(A,goal);
+  const area=(pi>0&&/^(mand|tact|imitation)$/i.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
+  const mine=A.k==="m"?/^mand/i:A.k==="t"?/^tact/i:/^imitation/i;
+  if(!mine.test(area))return {line,id:null,why:area+" row: paste it in "+(/^tact/i.test(area)?"Tacting":/^imitation/i.test(area)?"Imitation":"Manding")};
+  const id=goalId(A,goal,prog);
   if(!id)return {line,id:null,why:goal?"goal \u201c"+goal+"\u201d is not on the website":"no goal"};
   if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report\u2019s period"};
   if(!tgt)return {line,id:null,why:"no target"};
@@ -863,7 +918,7 @@ function sheetRowOf(A,line){
   if(cols.length>=2&&cols.some(c=>/^goal$/i.test(c.trim())))return {skip:true};   // header row
   if(/^example/i.test((cols[0]||"").trim()))return {skip:true};
   const progs=AL.flatMap(X=>X.groups.map(g=>normG(g[0])));
-  const pi=cols.findIndex(c=>/^(mand|tact)\s*-\s*\S/i.test(c.trim())&&progs.indexOf(normG(c))>=0);
+  const pi=cols.findIndex(c=>/^(mand|tact|imitation)\s*-\s*\S/i.test(c.trim())&&progs.indexOf(normG(c))>=0);
   if(pi>=0&&cols.length>=pi+2)return {row:pasteSheetRow(A,line.trim(),cols,pi)};
   return null;
 }
@@ -887,15 +942,15 @@ function pasteParse(line){
   const g={adjective:"g_adj",preposition:"g_prep",pronoun:"g_pron",adverb:"g_adv"};for(const k in g)if(c.indexOf(k)>=0)return {line,id:g[k],ex:pasteClean(tgt)};
   return {line,id:null};
 }
-function pasteBox(A){const k=A.k,eg=k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k==="m"||k==="t"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(k==="m"?"Mand":"Tact")+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i>, <i>FMI · 3 step delay</i>":k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k==="m"||k==="t"||k==="i"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(k==="m"?"Mand":k==="t"?"Tact":"Imitation")+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:pasteParseT).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map(A.k==="m"?pasteParse:A.k==="t"?pasteParseT:pasteParseI).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
-    const progI=parts.findIndex(x=>/^(mand|tact)\s*-/i.test(x));
+    const progI=parts.findIndex(x=>/^(mand|tact|imitation)\s*-/i.test(x));
     const rest=progI>=0?parts.slice(progI+1):parts;            // drop Area/Program columns if present
     const name=rest.length>1?rest[rest.length-2]:rest[0]||r.line, tgt=rest.length>1?rest[rest.length-1]:"";
     let ex=(r.ex||tgt||r.line).replace(/\s+/g," ").trim();if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
@@ -928,6 +983,34 @@ function pasteApply(A){
   save();renderProg(A);
   A.pasted=true;renderPastePrev(A);
   $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?" was":"s were")+" not added (see ✗ above): tick "+(left.length===1?"it":"those")+" by hand if needed.":" Check them below.");
+}
+// Imitation: older maintenance lines (category · target), e.g. "Brain Gym · touch knee cross"
+function pasteParseI(line){
+  if(!pasteParseI.inner){pasteParseI.inner=true;try{const sr=sheetRowOf(AR.i,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParseI.inner=false;}}
+  const raw=line.replace(/\u00a0/g," ");if(!raw.trim())return null;
+  const parts=(raw.indexOf("\t")>=0?raw.split(/\t+/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  const cat=parts[0]||"",tgt=parts.slice(1).filter(Boolean).join(" ");line=raw.trim();
+  const clean=t=>{t=(t||"").replace(/\s+/g," ").trim().replace(/\s*-{2,}\s*/g," \u2013 ").replace(/\s+-\s*|\s*-\s+/g,"-").replace(/\s*,\s*/g,", ").replace(/\(\s+/g,"(").replace(/\s+\)/g,")").replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;};
+  const c=cat.toLowerCase(),all=(cat+" "+tgt).toLowerCase(),ex=clean(tgt)||clean(cat);
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=id=>({line,id,ex,prompt});
+  if(!c)return {line,id:null};
+  const delay=/delay/.test(all),three=/\b3\b|three/.test(all);
+  if(/oral|\bomi\b/.test(c)&&!/around face/.test(c))return delay?R("i_om3"):R("i_om1");
+  if(/around face|\bomi\b.*\bfmi\b/.test(all))return R("i_om2");
+  if(/fine|\bfmi\b/.test(c))return delay?(three?R("i_fm4"):R("i_fm3")):/finger|thumb/.test(all)?R("i_fm2"):R("i_fm1");
+  if(/play chain/.test(c))return R("i_pl2");
+  if(/pretend/.test(c))return R("i_pl3");
+  if(/object|toy/.test(c))return R("i_pl1");
+  if(/vocal|echoic/.test(c))return /phrase|sentence/.test(all)?R("i_vo3"):/word/.test(all)?R("i_vo2"):R("i_vo1");
+  if(/brain gym|gross|motor/.test(c)){
+    if(/finger|thumb/.test(all))return R("i_fm2");
+    if(/frog|duck|animal|bird|bunny|rabbit|elephant/.test(all))return R("i_gm3");
+    if(/without (being )?told|novel|new\b/.test(all))return R("i_gm5");
+    if(delay)return R("i_gm4");
+    if(/brain gym|cross|one hand|other|both|two hand/.test(all))return R("i_gm2");
+    return R("i_gm1");}
+  return {line,id:null};
 }
 // Tacting: goal/category + target
 function pasteCleanT(t){t=(t||"").replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(t))t=t.slice(1,-1).trim();t=t.replace(/\(\s+/g,"(").replace(/\s+\)/g,")").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g,": ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/\s*,\s*/g,", ").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
