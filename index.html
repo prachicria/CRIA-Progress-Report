@@ -477,49 +477,74 @@ const TLEN=[["one","Single words","single words"],["two","2-word phrases","2-wor
 const WL=" while labelling";
 // [id, label, hint, subs, phrase builder]
 const TPROG=[
-  ["reinf","Labelling favourite items (reinforcers)","juice, ball, bubbles",null,()=>"labels favourite items"],
+  ["reinf","Labelling favourite items","juice, ball, bubbles",null,()=>"labels favourite items"],
   ["objects","Labelling common objects","cup, chair, spoon",null,()=>"labels common objects"],
   ["pictures","Labelling pictures (nouns)","picture cards, pictures in books",null,()=>"labels pictures of objects"],
   ["actpics","Labelling pictures (verbs/actions)","\"boy is eating\"",null,()=>"labels pictures of actions"],
-  ["actions","Labelling ongoing actions","jumping, eating, clapping",null,()=>"labels ongoing actions"],
-  ["people","Labelling people (familiar people, community helpers)","mumma, papa, teacher, doctor, barber",null,()=>"labels people (familiar people and community helpers)"],
-  ["places","Labelling places (familiar places, community places)","home, school, park, hospital, airport",null,()=>"labels places (familiar and community places)"],
-  ["sounds","Labelling sounds","whisper, doorbell, dog barking",null,()=>"labels sounds"],
+  ["actions","Labelling ongoing actions (self or others)","jumping, eating, clapping",null,()=>"labels ongoing actions (self or others)"],
   ["body","Labelling body parts","nose, hand, tummy",null,()=>"labels body parts"],
   ["clothes","Labelling clothing","shirt, shoes, cap",null,()=>"labels clothing"],
-  ["feelings","Labelling feelings & internal states","happy, sad, scared, thirsty, hungry, sleepy, pain",null,()=>"labels feelings and internal states"],
-  ["zones","Labelling emotional zones","blue, green, yellow, red zone",null,()=>"labels emotional zones"],
-  ["assoc","Labelling associated pictures","sock and shoe, brush and paste",null,()=>"labels associated pictures"],
-  ["parts","Labelling features (given the item)","wheel of a car, tail of a dog",null,()=>"labels features and parts of items"],
-  ["itemfeat","Labelling item given the features","\"It is red, round, you eat it\": apple",null,()=>"labels items from their features"],
-  ["itemcat","Labelling item given its category","\"Tell me a fruit\": apple",null,()=>"labels items when told the category"],
-  ["catitems","Labelling category given the items","apple, banana, mango: fruits",null,()=>"labels the category of items"],
-  ["func","Labelling items given their function","\"What do you drink from?\": cup",null,()=>"labels items when told their function"],
-  ["funcitem","Labelling function given the item","\"What do you do with a cup?\": drink",null,()=>"labels the function of items"],
-  ["clock","Clock/Time concept","big hand, small hand, o'clock",null,()=>"labels clock and time concepts"],
-  ["obsname","Observational naming","router, inverter, camera",null,()=>"learns new names through observation"],
-  ["absurd","Labelling absurdities/problems (what is wrong / missing)","\"What is wrong?\", \"What is missing?\"",null,()=>"labels absurdities and problems (what is wrong or missing)"],
-  ["negation","Labelling negation (which is not / oddity)","\"Which one is not a fruit?\", odd one out",null,()=>"labels negation (which is not, odd one out)"],
+  ["famppl","Labelling familiar people","mumma, papa, teacher",null,()=>"labels familiar people"],
+  ["fluency","Tact fluency","labels 20 pictures in a minute",null,()=>"labels fluently"],
+  ["naming5","Naming in under 5 trials","learns a new name in under 5 tries",null,()=>"learns new names in under 5 trials"],
+  ["numbers","Labelling numbers","1, 2, 3, 4, 5",null,()=>"labels numbers"],
   ["adj","Labelling using adjectives","big, red, soft",null,()=>"uses adjectives while labelling"],
+  ["prep","Labelling using prepositions","in, on, under, behind",null,()=>"uses prepositions while labelling"],
+  ["places","Labelling places (familiar/community)","home, school, park, hospital",null,()=>"labels places (familiar and community places)"],
+  ["assoc","Labelling associated pictures","sock and shoe, brush and paste",null,()=>"labels associated pictures"],
+  ["yesno","Labelling yes/no","\"Is this a ball?\" \"Yes\"",null,()=>"answers yes/no questions about labels"],
+  ["picture","Picture: who/what","\"Who is cooking?\"",null,()=>"answers who and what questions about pictures"],
+  ["itemplace","Item (given place)","bedroom: bed, pillow",null,()=>"labels items given the place"],
+  ["placeitem","Place (given item)","swing, slide: park",null,()=>"labels places given the items"],
+  ["sounds","Labelling environmental sounds","whisper, doorbell, dog barking",null,()=>"labels environmental sounds"],
+  ["distant","Distant tacts (point and ask)","bird in the sky, fan on the ceiling",null,()=>"labels things at a distance (point and ask)"],
+  ["nn_obj","2-word: noun + noun (objects)","cup and plate",null,()=>"uses two-noun labels with objects"],
+  ["nn_pic","2-word: noun + noun (pictures)","dog and cat",null,()=>"uses two-noun labels with pictures"],
+  ["obsname","Observational naming","router, inverter, camera",null,()=>"learns new names through observation"],
+  ["twocomp","2-word: noun + verb","\"boy eating\", \"dog running\"",null,()=>"uses two-word labels (noun + verb)"],
+  ["adjnoun","2-word: adjective + noun","\"big slide\", \"red ball\"",null,()=>"uses two-word labels (adjective + noun)"],
   ["pron","Labelling using pronouns","he, she, they",null,()=>"uses pronouns while labelling"],
   ["adv","Labelling using adverbs","slowly, carefully",null,()=>"uses adverbs while labelling"],
-  ["prep","Labelling using prepositions","in, on, under, behind",null,()=>"uses prepositions while labelling"],
-  ["twocomp","Two-component labels (noun + verb)","\"boy eating\", \"dog running\"",null,()=>"uses two-word labels (noun + verb)"],
-  ["adjnoun","Two-component labels (adjective + noun)","\"big slide\", \"red ball\"",null,()=>"uses two-word labels (adjective + noun)"],
-  ["threecomp","Three-component labels","\"boy eating apple\"",null,()=>"uses three-part labels"],
   ["carrier","Labels in carrier phrases","\"I see a…\", \"It is a…\"",null,()=>"uses labels in carrier phrases"],
+  ["threecomp","3-word labels","\"boy eating apple\"",null,()=>"uses three-word labels"],
+  ["flex","Flexibility (name, colour, do with, where)","colour, shape, what it does, where it goes",null,()=>"labels more than one feature of the same item"],
   ["describe","Describing pictures","\"The sad boy is eating a red apple\"",null,()=>"describes pictures in sentences, with feelings, colours and actions"],
-  ["flex","Flexibility (many features of one item)","colour, shape, how many, what doing",null,()=>"labels more than one feature of the same item"],
-  ["yesno","Labelling yes/no","\"Is this a ball?\" \"Yes\"",null,()=>"answers yes/no questions about labels"],
-  ["picture","Picture comprehension (who/what)","\"Who is cooking?\"",null,()=>"answers who and what questions about pictures"],
-  ["newlab","Learns new labels quickly","learns a new word after a few tries",null,()=>"learns new labels quickly, without intensive teaching",()=>"is starting to learn new labels with less teaching"],
-  ["spont","Spontaneous labelling (without being asked)","labels on own, without being asked",null,()=>"labels items and actions spontaneously, without prompts",()=>"is starting to label items and actions spontaneously, with occasional prompts"],
-  ["general","Labels with new people & in new places","at home, school, new people",null,()=>"labels things with new people and in new places"]
+  ["emoothers","Emotion (others, cued)","happy, sad, angry (in others)",null,()=>"labels others' emotions when cued"],
+  ["social","Social interactions","\"they are sharing\", \"he is helping\"",null,()=>"labels social interactions"],
+  ["itemfeat","Item (given feature)","\"It is red, round, you eat it\": apple",null,()=>"labels items given their features"],
+  ["parts","Feature (given item)","shirt: sleeves, collar, pocket",null,()=>"labels features and parts of items"],
+  ["func","Item (given function)","\"What do you drink from?\": cup",null,()=>"labels items given their function"],
+  ["funcitem","Function (given item)","\"What do you do with a cup?\": drink",null,()=>"labels the function of items"],
+  ["itemcat","Item (given category)","\"Tell me a fruit\": apple",null,()=>"labels items given the category"],
+  ["catitems","Category (given items)","apple: fruit",null,()=>"labels the category of items"],
+  ["catset","Category (given set)","apple, banana, mango: fruits",null,()=>"labels the category of a set of items"],
+  ["people","People (community)","barber, tailor, doctor",null,()=>"labels community helpers"],
+  ["persfunc","Person (given function)","\"Who cuts hair?\": barber",null,()=>"labels people given their function"],
+  ["funcpers","Function (given person)","\"What does a barber do?\": cuts hair",null,()=>"labels the function of people"],
+  ["absurd","Problem/absurdities (wrong/missing)","\"What is wrong?\", \"What is missing?\"",null,()=>"labels absurdities and problems (what is wrong or missing)"],
+  ["negation","Negation (which is not/oddity)","\"Which one is not a fruit?\", odd one out",null,()=>"labels negation (which is not, odd one out)"],
+  ["clock","Clock/time","big hand, small hand, o'clock",null,()=>"labels clock and time concepts"],
+  ["zones","Emotional zones","blue, green, yellow, red zone",null,()=>"labels emotional zones"],
+  ["feelings","Internal states (self)","thirsty, hungry, sleepy, pain",null,()=>"labels internal states (self)"]
 ];
-const TGROUPS=[["Labelling Behaviours",["spont","newlab","general"]],["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","sounds"]],["Tact - Intermediate",["twocomp","adjnoun","places","people","feelings","itemfeat","func","itemcat","funcitem","parts","catitems","assoc","yesno","picture"]],["Tact - Complex",["adj","pron","adv","prep","threecomp","carrier","describe","zones"]],["Tact - Advanced",["absurd","negation","flex","clock","obsname"]]];
-const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action",body:"Body Parts",clothes:"Clothing",sounds:"Sounds",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",places:"Places (Familiar/Community)",people:"People (Familiar/Community)",feelings:"Feelings & Internal States",itemfeat:"Item (Given Feature)",func:"Item (Given Function)",itemcat:"Item (Given Category)",funcitem:"Function (Given Item)",parts:"Feature (Given Item)",catitems:"Category (Given Item)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",adj:"Adjectives",pron:"Pronouns",adv:"Adverbs",prep:"Prepositions",threecomp:"3-Word Labels",carrier:"Carrier Phrases",describe:"Describing Pictures",zones:"Emotional Zones",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",flex:"Flexibility",clock:"Clock/Time",obsname:"Observational Naming",spont:"Spontaneous labelling (without being asked)",newlab:"Learns new labels quickly",general:"Labels with new people & in new places"};
+const TGROUPS=[["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","famppl","fluency","naming5","numbers"]],["Tact - Intermediate",["adj","prep","places","assoc","yesno","picture","itemplace","placeitem","sounds","distant","nn_obj","nn_pic","obsname"]],["Tact - Advanced",["twocomp","adjnoun","pron","adv","carrier","threecomp","flex","describe","emoothers","social"]],["Tact - FFC",["itemfeat","parts","func","funcitem","itemcat","catitems","catset","people","persfunc","funcpers"]],["Tact - Other",["absurd","negation","clock","zones","feelings"]]];
+const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action (Self or Others)",body:"Body Parts",clothes:"Clothing",famppl:"Familiar People",fluency:"Tact Fluency",naming5:"Naming in under 5 trials",numbers:"Numbers",adj:"Adjectives",prep:"Prepositions",places:"Places (Familiar/Community)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",itemplace:"Item (Given Place)",placeitem:"Place (Given Item)",sounds:"Envt Sounds",distant:"Distant Tacts - Point and ask",nn_obj:"2-Word: Noun + Noun (Objects)",nn_pic:"2-Word: Noun + Noun (Pics)",obsname:"Observational Naming",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",pron:"Pronouns",adv:"Adverbs",carrier:"Carrier Phrases",threecomp:"3-Word Labels",flex:"Flexibility (Name, colour, do with, where)",describe:"Describing Pictures",emoothers:"Emotion (Others - Cued)",social:"Social Interactions",itemfeat:"Item (Given Feature)",parts:"Feature (Given Item)",func:"Item (Given Function)",funcitem:"Function (Given Item)",itemcat:"Item (Given Category)",catitems:"Category (Given Items)",catset:"Category (Given Set)",people:"People (Community)",persfunc:"Person (Given Function)",funcpers:"Function (Given Person)",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",clock:"Clock/Time",zones:"Emotional Zones",feelings:"Internal States (Self)"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
+  famppl:["name familiar people","look at family photos and ask who it is"],
+  fluency:["name things quickly and easily","flip through a picture book and name things together at a quick pace"],
+  naming5:["learn new names quickly","name a new object a few times, then ask {him} what it is later"],
+  numbers:["name numbers","point out numbers on lifts, clocks and doors"],
+  itemplace:["name things found in a place","ask \"What do we see in the kitchen?\" while you are there"],
+  placeitem:["name places from what is found there","ask \"Where do we see swings and slides?\""],
+  distant:["name things far away","point to a bird, plane or fan and ask what it is"],
+  nn_obj:["name two things together (\"cup and plate\")","set out two objects and wait for {him} to name both"],
+  nn_pic:["name two pictures together (\"dog and cat\")","show two pictures in a book and ask what {he} sees"],
+  emoothers:["name how others feel","in stories and real life, ask \"How is he feeling?\""],
+  social:["name what people are doing together","point out sharing, helping and playing and ask what is happening"],
+  catset:["name the group a set belongs to","show a few fruits or animals and ask what they all are"],
+  persfunc:["name people from what they do","ask \"Who cuts hair?\" or \"Who brings letters?\""],
+  funcpers:["say what people do","ask \"What does a doctor do?\" when you see one"],
   clock:["talk about time","point to the clock at meal and bed times and ask what time it is"],
   obsname:["learn names by watching and listening","name new things at home (router, inverter) while {he} watches, then ask {him} later"],
   absurd:["say what is wrong or missing","set the table with a plate missing, or show a silly picture, and ask what is wrong"],
@@ -529,12 +554,12 @@ const TGEN={
   pictures:["name pictures in books","read picture books together and pause so {he} can name what {he} sees"],
   actpics:["name actions in pictures","look at family photos and ask what people are doing"],
   actions:["name actions as they happen","jump, clap or dance and wait for {him} to say what you are doing"],
-  people:["name familiar people and community helpers","look at family photos, or point out the doctor, guard or shopkeeper, and ask who it is"],
+  people:["name community helpers","look at family photos, or point out the doctor, guard or shopkeeper, and ask who it is"],
   places:["name familiar and community places","on outings, ask \"Where are we?\" at the park, market or hospital"],
-  sounds:["name sounds {he} hears","pause when you hear a sound (doorbell, dog, horn) and ask what it is"],
+  sounds:["name sounds around {him}","pause when you hear a sound (doorbell, dog, horn) and ask what it is"],
   body:["name body parts","during bath time or dressing, point to body parts for {him} to name"],
   clothes:["name clothes","while dressing, hold up each item and wait for {him} to name it"],
-  feelings:["name feelings and how {his} body feels","talk about how people feel in stories, cartoons and real life (\"He is sad\")"],
+  feelings:["say how {his} body feels (thirsty, hungry, sleepy)","talk about how people feel in stories, cartoons and real life (\"He is sad\")"],
   zones:["name the zone {he} is in","check in during the day: \"Which zone are you in?\""],
   assoc:["name things that go together","play \"What goes with…?\" using real items (sock and shoe, brush and paste)"],
   parts:["name parts of things","point to parts of toys and objects (wheel, door, tail) for {him} to name"],
@@ -571,7 +596,7 @@ const AR={
      titlePrefix:id=>/^q_/.test(id)?"Question word: ":"",
      noteWhen:"meals, play and outings",
      noteEnd:"when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."},
-  t:{k:"t",sec:"s-tact",paste:"labels",behav:["spont","newlab","general"],title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
+  t:{k:"t",sec:"s-tact",paste:"labels",behav:[],title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
      q1:n=>"1. How does "+n+" currently label things?",
      q1groups:[["len","Currently Labels Using",TLEN,"row4"]],
      howHead:n=>"How "+n+" labels now",
@@ -740,14 +765,13 @@ const FR={
          q_what:"\u201cwhat\u201d",q_where:"\u201cwhere\u201d",q_when:"\u201cwhen\u201d",q_who:"\u201cwho\u201d",q_which:"\u201cwhich\u201d",q_how:"\u201chow\u201d",q_why:"\u201cwhy\u201d",q_aux:"\u201ccan / do / will\u201d"},
      pnf:{},
      noEx:["calm","eye","spont"]},
-  t:{lead:{"Labelling Behaviours":"Good labelling habits","Tact - Basic":"Name things around {him}","Tact - Intermediate":"Describe and connect things","Tact - Complex":"Use describing words and longer labels","Tact - Advanced":"Think and reason"},
-     pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures of objects",actpics:"actions in pictures",actions:"actions",people:"people",places:"places",sounds:"sounds",body:"body parts",clothes:"clothes",feelings:"feelings",zones:"emotional zones",
-         assoc:"things that go together",parts:"features and parts of objects",itemfeat:"objects from clues",itemcat:"items in a group",catitems:"categories",func:"objects from what they do",funcitem:"what things are used for",clock:"telling time",
-         adj:"describing words",pron:"pronouns",adv:"how-words",prep:"position words",
-         twocomp:"two-word labels (noun + verb)",adjnoun:"two-word labels (describing word + noun)",threecomp:"three-word labels",carrier:"phrases like \u201cI see a\u2026\u201d",describe:"describing pictures in sentences",
-         flex:"describing one thing in different ways",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",absurd:"spotting what is wrong or missing",negation:"finding the odd one out",
-         newlab:"learning new words quickly",obsname:"learning names by watching",spont:"naming things without being asked",general:"naming things with new people and in new places"},
-     pnf:{},noEx:["flex","yesno","picture","absurd","negation","spont","newlab","general"]}
+  t:{lead:{"Tact - Basic":"Name things around {him}","Tact - Intermediate":"Describe and connect things","Tact - Advanced":"Use longer and richer labels","Tact - FFC":"Talk about features, functions and categories","Tact - Other":"Think and reason"},
+     pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures of objects",actpics:"actions in pictures",actions:"actions",body:"body parts",clothes:"clothes",famppl:"familiar people",fluency:"labelling fluently",naming5:"learning new names in under 5 tries",numbers:"numbers",
+         adj:"describing words",prep:"position words",places:"places",assoc:"things that go together",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",itemplace:"things found in a place",placeitem:"places from things found there",sounds:"sounds",distant:"things at a distance",nn_obj:"two objects together",nn_pic:"two pictures together",obsname:"learning names by watching",
+         twocomp:"two-word labels (noun + verb)",adjnoun:"two-word labels (describing word + noun)",pron:"pronouns",adv:"how-words",carrier:"phrases like \u201cI see a\u2026\u201d",threecomp:"three-word labels",flex:"describing one thing in different ways",describe:"describing pictures in sentences",emoothers:"how others feel",social:"social interactions",
+         itemfeat:"objects from clues",parts:"features and parts of objects",func:"objects from what they do",funcitem:"what things are used for",itemcat:"items in a group",catitems:"categories",catset:"the category of a set",people:"community helpers",persfunc:"people from what they do",funcpers:"what people do",
+         absurd:"spotting what is wrong or missing",negation:"finding the odd one out",clock:"telling time",zones:"emotional zones",feelings:"how {his} body feels"},
+     pnf:{},noEx:["flex","yesno","picture","absurd","negation","fluency","naming5"]}
 };
 // Turn a "Mastered" box into at most 3 short, clean examples
 function shortEx(ex,id,k){
@@ -780,7 +804,7 @@ function statusBullets(A,lk){
   A.groups.forEach(g=>{
     const items=[];const seenPn=new Set();
     g[1].forEach(id=>{const r=X.p[id];if(!r||!r.on)return;P(A,id);const L=r[lk];if(!L.on||!subsOk(A,id,L))return;
-      let name=fr.pnf[id]?fr.pnf[id](L):(fr.pn[id]||A.PK[id].label.toLowerCase());
+      let name=pro(fr.pnf[id]?fr.pnf[id](L):(fr.pn[id]||A.PK[id].label.toLowerCase()));
       const ex=fr.noEx.includes(id)?[]:shortEx(L.ex,id,A.k);
       const key=name;if(seenPn.has(key)){const it=items.find(i=>i.name===key);ex.forEach(e=>{if(it.ex.length<3&&!it.ex.includes(e))it.ex.push(e);});return;}
       seenPn.add(key);items.push({name,ex});});
@@ -919,32 +943,46 @@ function pasteParseT(line){
   const call=c;c=c.replace(/\(.*?\)?$/,"").replace(/\(|\)/g," ").trim();
   const ex=pasteCleanT(tgt)||pasteCleanT(cat);
   const R=id=>({line,id,ex,prompt:lvk==="prompt"});
-  if(/what is wrong|what is missing|absurd/.test(c))return R("absurd");
+  const all=call+" "+tgt.toLowerCase();
+  if(/what is wrong|what is missing|absurd|problem/.test(c))return R("absurd");
   if(/which is not|oddity|odd one|negation/.test(c))return R("negation");
   if(/clock|time/.test(c))return R("clock");
+  if(/full naming|naming in under|under 5|5 trials/.test(c))return R("naming5");
   if(/observational/.test(c))return R("obsname");
+  if(/fluency/.test(c))return R("fluency");
+  if(/distant|point and ask/.test(c))return R("distant");
+  if(/social/.test(c))return R("social");
   if(!c||/worksheet/.test(c))return {line,id:null};
   if(/yes\s*\/?\s*no/.test(c))return R("yesno");
-  if(/community helper/.test(c))return R("people");
+  if(/community helper/.test(c)){if(/reverse|what does/.test(all))return R("funcpers");if(/\bwho\b/.test(all))return R("persfunc");return R("people");}
+  if(/person/.test(c)&&/function/.test(c))return /given person|reverse/.test(c)?R("funcpers"):R("persfunc");
   if(/reverse/.test(c)&&/fun?ction/.test(c))return R("func");
   if(/fun?ction/.test(c))return R("funcitem");
-  if(/feature|parts?\b/.test(c))return R("parts");
-  if(/class|categor/.test(c))return R("catitems");
-  if(/(2|two)\s*comp/.test(c)){if(/adj|colou?r/.test(call+" "+tgt.toLowerCase()))return R("adjnoun");if(/verb|action/.test(call+" "+tgt.toLowerCase()))return R("twocomp");return {line,id:null};}
+  if(/feature|parts?\b/.test(c))return /given feature/.test(c)?R("itemfeat"):R("parts");
+  if(/given set/.test(c))return R("catset");
+  if(/class|categor/.test(c))return /given category/.test(c)?R("itemcat"):R("catitems");
+  if(/(2|two)\s*comp|2-word/.test(c)){if(/adj|colou?r/.test(all))return R("adjnoun");if(/verb|action/.test(all))return R("twocomp");if(/noun/.test(all))return /pic/.test(all)?R("nn_pic"):R("nn_obj");return {line,id:null};}
+  if(/(3|three)\s*(comp|word|part)/.test(c))return R("threecomp");
   if(/adjective|adjetive/.test(c))return R("adj");
   if(/preposition/.test(c))return R("prep");
   if(/pronoun/.test(c))return R("pron");
   if(/adverb/.test(c))return R("adv");
-  if(/place/.test(c))return R("places");
+  if(/place/.test(c)){if(/what do you see in|given place/.test(all))return R("itemplace");if(/where do you see|given item/.test(all))return R("placeitem");return R("places");}
   if(/sound/.test(c))return R("sounds");
-  if(/internal state|feeling|emotion/.test(c))return R("feelings");
+  if(/internal state/.test(c))return R("feelings");
+  if(/emotion|feeling/.test(c))return /zone/.test(c)?R("zones"):R("emoothers");
   if(/zone/.test(c))return R("zones");
+  if(/number/.test(c))return R("numbers");
   if(/body/.test(c))return R("body");
   if(/cloth/.test(c))return R("clothes");
-  if(/people|person|family/.test(c))return R("people");
+  if(/familiar people|family/.test(c))return R("famppl");
+  if(/people|person/.test(c))return R("people");
   if(/associat/.test(c))return R("assoc");
   if(/carrier/.test(c))return R("carrier");
-  if(/action/.test(c))return R("actions");
+  if(/describ/.test(c))return R("describe");
+  if(/flexib/.test(c))return R("flex");
+  if(/picture.*(who|what)/.test(c))return R("picture");
+  if(/action/.test(c))return /pic/.test(c)?R("actpics"):R("actions");
   if(/picture/.test(c))return R("pictures");
   if(/noun|object/.test(c))return R("objects");
   if(/reinforcer|favourite|favorite/.test(c))return R("reinf");
