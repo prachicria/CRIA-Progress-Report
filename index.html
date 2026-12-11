@@ -351,7 +351,7 @@ const PROG=[
   ["future","Requesting future items/activities","\"Park after lunch?\"",null,()=>"requests items and activities for later"],
   ["general","Requesting from peers / new people","asks other children, new adults",null,()=>"makes requests to peers and new people"]
 ];
-const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",["items","actions","attention","help","brk","more"]],["Mand - Intermediate",["a2_nv","a2_an","a2_av","permission"]],["Mand - Complex",["g_adj","g_prep","g_pron","g_adv","a3_aan","a3_anv","general"]],["Mand - Advanced",["future"]],["Mand - Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]]];
+const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",["items","actions","attention","help","brk","more"]],["Mand - Advanced",["a2_nv","a2_an","a2_av","a3_aan","a3_anv"]],["Mand - Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Mand - Other",["g_adj","g_prep","g_pron","g_adv","permission","future","general"]]];
 const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
@@ -757,7 +757,7 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
-  m:{lead:{"Requesting Behaviours":"Good requesting habits","Mand - Basic":"Ask for things","Mand - Intermediate":"Use two-word requests","Mand - Complex":"Use longer, more detailed requests","Mand - Advanced":"Ask about the future","Mand - Information":"Ask questions"},
+  m:{lead:{"Requesting Behaviours":"Good requesting habits","Mand - Basic":"Ask for things","Mand - Advanced":"Use longer requests","Mand - Information":"Ask questions","Mand - Other":"Other requests"},
      pn:{calm:"waiting calmly without grabbing",eye:"looking at the person while asking",spont:"asking without being prompted",items:"items and activities",actions:"actions",attention:"attention",help:"help",brk:"a break or to stop",more:"\u201cmore\u201d",
          a2_nv:"noun + verb",a2_an:"attention + noun",a2_av:"attention + verb",a3_aan:"attention + describing word + noun",a3_anv:"attention + noun + verb",
          permission:"permission",future:"things for later",general:"requests to peers and new people",
