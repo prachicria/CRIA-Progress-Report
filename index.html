@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -364,7 +364,7 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -373,6 +373,7 @@ function normalizeForm(F){
   if(!F.i||!F.i.p)F.i=blankM();
   if(!F.v||!F.v.p)F.v=blankM();
   if(!F.rl||!F.rl.p)F.rl=blankM();
+  if(!F.vp||!F.vp.p)F.vp=blankM();
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
   if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
@@ -748,6 +749,66 @@ const RGEN={
   r_neg:["find the one that is not","set out a few things and ask \"Give me the one that is not a fruit\""],
   r_clock:["find times on a clock","ask {him} to show you the time on a clock at meal and bed times"]
 };
+const VPPROG=[
+  ["vp_ident","Identical objects","cup to cup, spoon to spoon",null,()=>"matches identical objects"],
+  ["vp_pics","Identical pictures","picture to same picture",null,()=>"matches identical pictures"],
+  ["vp_objpic","Object to picture","real ball to picture of ball",null,()=>"matches objects to pictures"],
+  ["vp_picobj","Picture to object","picture of cup to real cup",null,()=>"matches pictures to objects"],
+  ["vp_paired","Paired matching","by colour, by noun, by class, by shape",null,()=>"matches pairs"],
+  ["vp_nonid","Non-identical (similar) items","two different cars, two different dogs",null,()=>"matches similar but not identical items"],
+  ["vp_sortid","Sort identical items","all spoons in one box",null,()=>"sorts identical items"],
+  ["vp_sortnon","Sort non-identical items","different cars together",null,()=>"sorts similar items"],
+  ["vp_sortclass","Sort by class","letters, numbers, animals, fruits",null,()=>"sorts by class"],
+  ["vp_sortfeat","Sort by feature","colour, size, new/old",null,()=>"sorts by feature"],
+  ["vp_assoc","Associated items","brush + paste, sock + shoe",null,()=>"matches things that go together"],
+  ["vp_copypat","Copy patterns","bead or block patterns",null,()=>"copies patterns"],
+  ["vp_extpat","Complete/extend patterns","red, blue, red, …",null,()=>"completes patterns"],
+  ["vp_seq","Picture sequences","hand wash, wearing socks, sandwich",null,()=>"puts picture sequences in order"],
+  ["vp_seri","Seriation","smallest to biggest tree",null,()=>"puts things in size order"],
+  ["vp_delay","Delayed finding sample (delayed matching)","2 cards, 5 sec, array of 4",null,()=>"finds a card after it is hidden"],
+  ["vp_inset","Inset puzzles","shape or animal boards",null,()=>"completes inset puzzles"],
+  ["vp_inter","Interlocking puzzles","4, 12, 24 pieces",null,()=>"completes interlocking puzzles"],
+  ["vp_blkpic","Block designs (from picture)","build what the card shows",null,()=>"builds block designs from a picture"],
+  ["vp_blkmod","Block designs (from model)","copy a built model",null,()=>"builds block designs from a model"],
+  ["vp_peg","Pegboard/bead designs","copy a peg or bead design",null,()=>"copies pegboard and bead designs"],
+  ["vp_draw","Copy drawings","lines, circle, cross, house",null,()=>"copies drawings"],
+  ["vp_maze","Mazes","level 1, with/without frame, complex",null,()=>"completes mazes"],
+  ["vp_dots","Dot-to-dot","join numbers 1–20 to complete a picture",null,()=>"completes dot-to-dot pictures"],
+  ["vp_diff","Spot the difference","2, 3, 5 differences",null,()=>"spots differences"],
+  ["vp_hidden","Hidden pictures","find objects in a picture",null,()=>"finds hidden pictures"],
+  ["vp_wks","Worksheets","cut and paste, colouring within lines",null,()=>"completes visual worksheets"]
+];
+const VPGROUPS=[["Visual - Basic",["vp_ident","vp_pics","vp_objpic","vp_picobj","vp_paired","vp_nonid"]],["Visual - Intermediate",["vp_sortid","vp_sortnon","vp_sortclass","vp_sortfeat","vp_assoc"]],["Visual - Advanced",["vp_copypat","vp_extpat","vp_seq","vp_seri","vp_delay"]],["Visual - Puzzles & Construction",["vp_inset","vp_inter","vp_blkpic","vp_blkmod","vp_peg","vp_draw"]],["Visual - Other",["vp_maze","vp_dots","vp_diff","vp_hidden","vp_wks"]]];
+const VPCHIP={vp_ident:"Identical Objects",vp_pics:"Identical Pictures",vp_objpic:"Object to Picture",vp_picobj:"Picture to Object",vp_paired:"Paired Matching",vp_nonid:"Non-identical (Similar) Items",vp_sortid:"Sort Identical Items",vp_sortnon:"Sort Non-identical Items",vp_sortclass:"Sort by Class",vp_sortfeat:"Sort by Feature",vp_assoc:"Associated Items",vp_copypat:"Copy Patterns",vp_extpat:"Complete/Extend Patterns",vp_seq:"Picture Sequences",vp_seri:"Seriation",vp_delay:"Delayed Finding Sample (Delayed Matching)",vp_inset:"Inset Puzzles",vp_inter:"Interlocking Puzzles",vp_blkpic:"Block Designs (from Picture)",vp_blkmod:"Block Designs (from Model)",vp_peg:"Pegboard/Bead Designs",vp_draw:"Copy Drawings",vp_maze:"Mazes",vp_dots:"Dot-to-Dot",vp_diff:"Spot the Difference",vp_hidden:"Hidden Pictures",vp_wks:"Worksheets"};
+const VPGEN={
+  vp_ident:["match things that are the same","while tidying up, ask {him} to put each spoon with the other spoons"],
+  vp_pics:["match pictures","play a simple picture-matching game with two sets of cards"],
+  vp_objpic:["match objects to pictures","show a picture in a book and let {him} find the real thing at home"],
+  vp_picobj:["match pictures to objects","show {him} a photo of a cup and let {him} find the cup"],
+  vp_paired:["match pairs","sort socks into pairs after washing, or match cards by colour and shape"],
+  vp_nonid:["match similar things","find two different spoons or two different toy cars and put them together"],
+  vp_sortid:["sort things that are the same","sort spoons and forks when unloading dishes"],
+  vp_sortnon:["sort similar things","sort toy cars, animals and blocks into different boxes"],
+  vp_sortclass:["sort things into groups","sort fruits and vegetables after shopping, or letters and numbers on magnets"],
+  vp_sortfeat:["sort by colour, size or feature","sort clothes by colour, or old and new toys"],
+  vp_assoc:["match things that go together","ask {him} to bring what goes with a toothbrush, or a shoe"],
+  vp_copypat:["copy patterns","make a short bead or block pattern and let {him} copy it"],
+  vp_extpat:["finish patterns","start a pattern (red, blue, red, blue) and let {him} add the next ones"],
+  vp_seq:["put steps in order","take photos of a routine like hand washing and let {him} put them in order"],
+  vp_seri:["put things in size order","line up bowls, spoons or toys from smallest to biggest"],
+  vp_delay:["remember what {he} saw","show a card or toy, hide it for a few seconds, then let {him} find it in a group"],
+  vp_inset:["do inset puzzles","do a simple shape or animal puzzle together"],
+  vp_inter:["do jigsaw puzzles","do a jigsaw together, starting with fewer pieces"],
+  vp_blkpic:["build from a picture","show a picture of a block tower and let {him} build it"],
+  vp_blkmod:["build from a model","build a small block design and let {him} copy it"],
+  vp_peg:["copy peg and bead designs","make a simple bead string and let {him} copy it"],
+  vp_draw:["copy drawings","draw a line, circle or house and let {him} copy it"],
+  vp_maze:["do mazes","do simple maze activity books together"],
+  vp_dots:["do dot-to-dot pictures","do dot-to-dot books together, counting the numbers aloud"],
+  vp_diff:["spot differences","play spot-the-difference in books or with two similar pictures"],
+  vp_hidden:["find hidden pictures","look for small things in busy picture books"],
+  vp_wks:["do worksheets","do short colouring or cut-and-paste sheets together"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -775,15 +836,20 @@ const AR={
      titlePrefix:()=>"",
      noteWhen:"play, meals and daily routines",
      noteEnd:"when {he} follows what you say on {his} own, praise {him} straight away. Let {him} practise with family, friends and new people too."},
+  vp:{k:"vp",sec:"s-vis",paste:"visual performance targets",behav:[],title:"Visual Performance (Matching, Puzzles & Patterns)",short:"Visual",required:false,prog:VPPROG,groups:VPGROUPS,chip:VPCHIP,gen:VPGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"play, tidying up and daily routines",
+     noteEnd:"when {he} finishes a puzzle or task on {his} own, praise {him} and give {him} a slightly harder one next time."},
   v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
      q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
      titlePrefix:()=>"",
      noteWhen:"meals, car rides and bedtime",
      noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl];
-AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";
-const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive)\s*-\s*\S/i;
+const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp];
+AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";
+const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual)\s*-\s*\S/i;
 function areaOfName(n){return AL.find(X=>new RegExp("^"+X.pre,"i").test((n||"").trim()))||null;}
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
@@ -937,6 +1003,11 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  vp:{lead:{"Visual - Basic":"Match things that are the same","Visual - Intermediate":"Sort things","Visual - Advanced":"See patterns, order and sequences","Visual - Puzzles & Construction":"Do puzzles and build designs","Visual - Other":"Solve visual activities on paper"},
+     pn:{vp_ident:"identical objects",vp_pics:"identical pictures",vp_objpic:"objects to pictures",vp_picobj:"pictures to objects",vp_paired:"pairs",vp_nonid:"similar items",vp_sortid:"identical items",vp_sortnon:"similar items",vp_sortclass:"by class",vp_sortfeat:"by feature",vp_assoc:"things that go together",
+         vp_copypat:"copying patterns",vp_extpat:"finishing patterns",vp_seq:"putting picture steps in order",vp_seri:"putting things in size order",vp_delay:"finding a card after it is hidden",vp_inset:"inset puzzles",vp_inter:"jigsaw puzzles",vp_blkpic:"block designs from a picture",vp_blkmod:"block designs from a model",vp_peg:"peg and bead designs",vp_draw:"copying drawings",
+         vp_maze:"mazes",vp_dots:"dot-to-dot pictures",vp_diff:"spot the difference",vp_hidden:"hidden pictures",vp_wks:"worksheets"},
+     pnf:{},noEx:[]},
   rl:{lead:{"Receptive - Basic":"Follow simple instructions and find things","Receptive - Intermediate":"Understand describing words, position words, sounds and messages","Receptive - Advanced":"Follow longer instructions and listen carefully","Receptive - FFC":"Find things by feature, function and group","Receptive - Other":"Other listening skills"},
      pn:{r_1step:"1-step instructions",r_gest:"hand signals",r_items:"items and pictures",r_body:"body parts",r_ppl:"familiar people",r_act:"actions",r_adj:"describing words",r_prep:"position words",r_pron:"pronouns",r_sounds:"sounds",r_emo:"feelings",r_goto:"going to a person to give, say or do something",
          r_2step:"2-step instructions",r_3step:"3-step instructions",r_2char:"finding things with two features",r_cpic:"finding things in a busy picture",r_seq:"putting the steps of a routine in order",r_immer:"a mix of different instructions",r_feat:"things from a feature",r_func:"things from what they do",r_cat:"things from a group",r_neg:"finding the one that is not",r_clock:"clock times"},
@@ -993,7 +1064,7 @@ function shortExV(ex){
 // Turn a "Mastered" box into at most 3 short, clean examples
 function shortEx(ex,id,k){
   if(k==="v")return shortExV(ex);
-  if(k==="rl")return shortExS(ex);
+  if(k==="rl"||k==="vp")return shortExS(ex);
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
   const parts=[];let depth=0,cur="";
@@ -1061,6 +1132,7 @@ function goalId(A,goal,prog){
   const id=GMAP[A.k][normG(goal)];if(id)return id;
   if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="v"){const r=pasteParseV(goal+"\t"+goal);return r&&r.id||null;}
+  if(A.k==="vp"){const r=pasteParseVP(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="rl"){const r=pasteParseR(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="t"){const r=pasteParseT(goal+"\t"+goal);return r&&r.id||null;}   // older names: Function, Reverse Function, Community Helpers…
   return null;}
@@ -1120,7 +1192,7 @@ function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i
   return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+cap(A.pre)+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR}[A.k]).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP}[A.k]).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
@@ -1276,6 +1348,44 @@ function pasteParseR(line){
   if(/action|verb/.test(c))return R("r_act");
   if(/instruction|1\s*-?\s*step/.test(c))return R("r_1step");
   if(/noun|item|object|picture/.test(c))return R("r_items");
+  return {line,id:null};
+}
+// Visual Performance: older maintenance lines (category · target), e.g. "Paired matching · By colour", "Delayed finding sample · 10c, 5s, (A-3)"
+function vpShort(x){return x.replace(/^showing\s*/i,"").replace(/(\d+)\s*c(ards?)?\b/ig,"$1 cards").replace(/(\d+)\s*s(ec|econds?)?\b/ig,"$1 sec").replace(/\(?\b(?:a|array)\s*-\s*(\d+)\)?/ig,"array of $1").replace(/\s*,\s*/g,", ").replace(/(\d) (sec|cards)(?=\s*array)/g,"$1 $2,").replace(/,\s*,/g,",").trim();}
+function pasteParseVP(line){
+  if(!pasteParseVP.inner){pasteParseVP.inner=true;try{const sr=sheetRowOf(AR.vp,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParseVP.inner=false;}}
+  const raw=line.replace(/ /g," ");if(!raw.trim())return null;
+  const parts=(raw.indexOf("\t")>=0?raw.split(/\t/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  let cat=(parts[0]||"").replace(/\s+/g," ").replace(/[.\s]+$/,""),tgt=parts.slice(1).filter(Boolean).join(" ").replace(/\s+/g," ");line=raw.trim();
+  if(!cat&&tgt){const m=tgt.match(/^([^(]+?)\s*\(([^)]*)\)\s*$/);if(m){cat=m[1];tgt=m[2];}else{cat=tgt;tgt="";}}   // goal typed in the target column
+  const c=cat.toLowerCase(),t=tgt.toLowerCase(),all=c+" "+t;
+  const clean=x=>{x=(x||"").replace(/\s+/g," ").trim().replace(/t{3,}/ig,"tt").replace(/\bwith\s+out\b/ig,"without").replace(/level\s*-?\s*(\d)/ig,"level $1").replace(/\s*,\s*/g,", ").replace(/(\d)\s*-\s*(\d)/g,"$1–$2").replace(/\s*\/\s*/g,"/").replace(/^number dots draw picture$/i,"join number dots to draw a picture").replace(/[.\s]+$/,"");return x.toLowerCase();};
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=(id,e)=>{e=e===undefined?clean(tgt):e;if(!e)return {line,id:null,why:"no target written: add it in the sheet, or pick a skill below"};return {line,id,ex:e,prompt};};
+  if(!c)return {line,id:null};
+  if(/delay/.test(c))return R("vp_delay",vpShort(clean(tgt)));
+  if(/paired|pair/.test(c)){let e=clean(tgt).replace(/^by\s+/i,"");e=e==="shapes"?"shape":e;return R("vp_paired",e?"by "+e:"");}
+  if(/maze/.test(c)){let e=clean(tgt);if(/complex/.test(c)&&!/complex/.test(t))e="complex, "+e;return R("vp_maze",e);}
+  if(/join|dot/.test(c)){let e=clean(tgt);if(/number/.test(c)&&/^\d/.test(e))e="join numbers "+e+" to complete a picture";return R("vp_dots",e);}
+  if(/seriation|size order/.test(c))return R("vp_seri");
+  if(/sequenc|t-?brush/.test(c)){let e=clean(tgt);const pm=cat.match(/\(([^)]+)\)/);
+    if(/t-?brush/i.test(e))e="toothbrushing";if(pm&&!/^sequence$/i.test(pm[1].trim())){const ctx=clean(pm[1]);e=ctx+(e?" ("+e.replace(/(\d+)\s*step\b/i,"$1 steps")+")":"");}return R("vp_seq",e);}
+  if(/class|categor/.test(c))return R(/match/.test(c)?"vp_paired":"vp_sortclass",clean(tgt));
+  if(/sort/.test(c))return /identical/.test(all)&&!/non/.test(all)?R("vp_sortid"):/non|similar/.test(all)?R("vp_sortnon"):R("vp_sortfeat");
+  if(/associat|goes with/.test(c))return R("vp_assoc");
+  if(/pattern/.test(c))return /extend|complete|finish/.test(all)?R("vp_extpat"):R("vp_copypat");
+  if(/inset/.test(c))return R("vp_inset");
+  if(/puzzle|jigsaw/.test(c))return R("vp_inter");
+  if(/block/.test(c))return /model/.test(all)?R("vp_blkmod"):R("vp_blkpic");
+  if(/peg|bead/.test(c))return R("vp_peg");
+  if(/draw|copy/.test(c))return R("vp_draw");
+  if(/difference/.test(c))return R("vp_diff");
+  if(/hidden/.test(c))return R("vp_hidden");
+  if(/worksheet/.test(c))return R("vp_wks");
+  if(/object to pic/.test(c))return R("vp_objpic");
+  if(/pic\w* to obj/.test(c))return R("vp_picobj");
+  if(/non|similar/.test(c))return R("vp_nonid");
+  if(/match/.test(c))return /pic/.test(all)?R("vp_pics"):R("vp_ident");
   return {line,id:null};
 }
 // Tacting: goal/category + target
